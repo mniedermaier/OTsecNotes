@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={OT Incident Response},
@@ -20,7 +29,7 @@
     {OT Incident Response}
     {Responding to Security Incidents in Industrial Environments}
     {OT Security Learning Series}
-    {Document 600 \quad|\quad January 2026}
+    {Document 600 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -35,6 +44,10 @@
 % ----------------------------------------------------------------------------
 
 \section{Introduction}
+
+\begin{infobox}
+OT incident response is the structured process of preparing for, detecting, containing, and recovering from cybersecurity incidents that affect industrial control systems. Its overriding objective is different from IT: protect people, the environment, and equipment first, keep the process in a safe state, and only then restore normal operations and investigate.
+\end{infobox}
 
 Incident response in OT environments requires different approaches than traditional IT incident response. The presence of physical processes, safety systems, and operational constraints means that standard IR playbooks may be inappropriate or even dangerous.
 
@@ -66,6 +79,46 @@ Expertise & IT security team & Requires process knowledge \\
 
 \section{Incident Response Phases}
 
+The classic incident response lifecycle---preparation, detection and analysis, containment, eradication and recovery, and post-incident activity, as described in NIST SP 800-61---still applies in OT. What changes are the decision points: before every disruptive action, the team must ask whether safety is at risk and whether operations can tolerate the action. Figure~\ref{fig:ot-ir-lifecycle} shows the lifecycle with these safety-first gates.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    stepbox/.style={rectangle, draw=otprimary, thick, fill=otaccent!15, rounded corners=3pt,
+                    minimum width=3.0cm, minimum height=0.8cm, align=center, font=\small},
+    decision/.style={diamond, draw=otwarning, thick, fill=otwarning!15, aspect=2.2,
+                     inner sep=1pt, align=center, font=\small},
+    safe/.style={rectangle, draw=otdanger, thick, fill=otdanger!12, rounded corners=3pt,
+                 minimum width=3.0cm, minimum height=0.8cm, align=center, font=\small},
+    arrow/.style={->, thick, >=stealth},
+    lbl/.style={font=\scriptsize\bfseries}
+]
+    \node[stepbox] (prep) at (0,0) {1. Preparation};
+    \node[stepbox] (det) at (0,-1.4) {2. Detection \&\\Analysis};
+    \node[decision] (safety) at (0,-3.2) {Safety\\at risk?};
+    \node[safe] (safestate) at (4.6,-3.2) {Operations brings\\process to safe state};
+    \node[decision] (ops) at (0,-5.4) {Action OK for\\operations?};
+    \node[stepbox] (cont) at (0,-7.4) {3. Containment\\(least disruptive)};
+    \node[stepbox] (rec) at (4.6,-7.4) {4. Eradication \&\\Recovery};
+    \node[stepbox] (post) at (4.6,-5.4) {5. Post-Incident\\Lessons Learned};
+    \node[stepbox, draw=otsuccess, fill=otsuccess!12] (alt) at (-4.4,-5.4) {Choose a less\\disruptive option};
+
+    \draw[arrow] (prep) -- (det);
+    \draw[arrow] (det) -- (safety);
+    \draw[arrow] (safety) -- node[above, lbl, text=otdanger] {yes} (safestate);
+    \draw[arrow] (safety) -- node[right, lbl, pos=0.8] {no} (ops);
+    \draw[arrow] (safestate.south) |- (0.06,-4.3);
+    \draw[arrow] (ops) -- node[right, lbl] {yes} (cont);
+    \draw[arrow] (ops) -- node[above, lbl] {no} (alt);
+    \draw[arrow] (alt) |- (cont);
+    \draw[arrow] (cont) -- (rec);
+    \draw[arrow] (rec) -- node[right, font=\scriptsize, align=left] {verified\\process} (post);
+    \draw[arrow, dashed] (post.east) -- (7.2,-5.4) -- node[right, font=\scriptsize, align=left] {improve\\playbooks} (7.2,0) -- (prep.east);
+\end{tikzpicture}
+\caption{OT incident response lifecycle with safety-first decision points}
+\label{fig:ot-ir-lifecycle}
+\end{figure}
+
 \subsection{Preparation}
 
 \begin{successbox}
@@ -91,6 +144,24 @@ Sources of OT incident detection:
     \item \textbf{Vendor notifications:} Vulnerability or compromise advisories
 \end{itemize}
 
+\subsection{Incident Classification}
+
+Classifying incidents by their potential physical and operational consequences, not only by their IT impact, helps decide how fast to escalate and who must be involved.
+
+\begin{center}
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{p{2.3cm}p{5.6cm}p{5.1cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Severity} & \textcolor{white}{\bfseries Example} & \textcolor{white}{\bfseries Response} \\
+\midrule
+\riskcritical & Manipulation of control or safety systems; loss of view or control & Immediate escalation, safety and operations lead \\
+\riskhigh & Malware or attacker presence in Level 2/3 systems & IR team activated, containment planned with operations \\
+\riskmedium & Compromise in the industrial DMZ; suspicious remote access & Investigate, tighten boundary controls \\
+\risklow & Blocked scans, policy violations, isolated IT-side events & Track, tune monitoring \\
+\end{tabular}
+\end{center}
+
 \subsection{Containment}
 
 \begin{warningbox}
@@ -112,6 +183,10 @@ Containment options (least to most disruptive):
     \item \textbf{Controlled shutdown:} Safe process stop if necessary
     \item \textbf{Emergency stop:} Only for imminent safety threat
 \end{enumerate}
+
+\begin{tipbox}
+Containment often starts at the IT/OT boundary. If the threat originated in the enterprise network, severing or tightening the IT/OT conduit can protect the control network while the process keeps running---provided operations have planned how to run without enterprise connectivity.
+\end{tipbox}
 
 \subsection{Eradication and Recovery}
 
@@ -153,6 +228,22 @@ Consider before taking action:
     \item \textbf{Dependencies:} What else will be affected?
 \end{itemize}
 
+\subsection{Playbooks for Common Scenarios}
+
+Playbooks translate the general process into concrete, pre-approved steps. They should be written jointly by security and operations and exercised regularly. Useful OT scenarios include:
+
+\begin{itemize}
+    \item \textbf{Ransomware in the enterprise:} When and how to separate IT from OT; operating in ``island mode''
+    \item \textbf{Compromised engineering workstation:} Verify controller logic against known-good backups
+    \item \textbf{Unauthorized PLC changes:} Compare running logic and setpoints, restore under engineering supervision
+    \item \textbf{Suspicious remote access:} Disable the access path, review sessions, contact the vendor through a known channel
+    \item \textbf{Loss of view or control:} Switch to manual operation and local indicators per operating procedures
+\end{itemize}
+
+\begin{warningbox}
+Playbooks must define \textbf{who has authority} to stop production or disconnect the plant. Deciding this during an incident wastes critical time.
+\end{warningbox}
+
 \subsection{Evidence Collection}
 
 OT forensics challenges:
@@ -193,6 +284,10 @@ OT forensics challenges:
     \item \textbf{Information sharing:} ISAC, CISA (as appropriate)
 \end{itemize}
 
+\begin{tipbox}
+Check regulatory reporting obligations in advance. Depending on sector and region, regulations such as NERC CIP or the EU NIS2 Directive impose strict deadlines for notifying authorities about significant incidents.
+\end{tipbox}
+
 % ----------------------------------------------------------------------------
 %  POST-INCIDENT
 % ----------------------------------------------------------------------------
@@ -221,28 +316,51 @@ OT forensics challenges:
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Safety First:} Protect people, environment, and equipment before data; never disable safety instrumented systems
+    \item \textbf{Different Playbook:} IT reflexes such as immediate isolation or reimaging can cause physical harm in OT
+    \item \textbf{Decision Gates:} Before every disruptive action, check safety impact and operational acceptability
+    \item \textbf{Least Disruptive Containment:} Escalate from monitoring and boundary blocking toward shutdown only when necessary
+    \item \textbf{Joint Team:} Combine IT security, OT engineering, operations, safety, management, and vendors---with clear authority
+    \item \textbf{Prepare and Practice:} Asset inventory, known-good backups, scenario playbooks, and out-of-band communication must exist before an incident
+\end{itemize}
+\end{definitionbox}
+
 \section{Further Reading}
 
 \subsection*{Standards and Guidelines}
 \begin{itemize}
     \item \textbf{NIST SP 800-82 Rev. 3} -- Guide to OT Security (Incident Response)\\
           \url{https://csrc.nist.gov/pubs/sp/800/82/r3/final}
+    \item \textbf{NIST SP 800-61 Rev. 3} -- Incident Response Recommendations and Considerations for Cybersecurity Risk Management\\
+          \url{https://csrc.nist.gov/pubs/sp/800/61/r3/final}
     \item \textbf{IEC 62443-2-1} -- Security Management System\\
           \url{https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards}
 \end{itemize}
 
 \subsection*{Resources}
 \begin{itemize}
-    \item \textbf{CISA} -- ICS Incident Response\\
-          \url{https://www.cisa.gov/resources-tools/resources}
-    \item \textbf{SANS ICS} -- Incident Response Resources\\
-          \url{https://www.sans.org/blog/}
+    \item \textbf{CISA} -- Industrial Control Systems\\
+          \url{https://www.cisa.gov/topics/industrial-control-systems}
+    \item \textbf{CISA} -- Report a Cyber Incident\\
+          \url{https://www.cisa.gov/report}
+    \item \textbf{SANS ICS} -- Industrial Control Systems Security\\
+          \url{https://www.sans.org/cybersecurity-focus-areas/industrial-control-systems-security}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Jason Luttgens, Matthew Pepe, Kevin Mandia -- \textit{Incident Response \& Computer Forensics}, 3rd ed. (McGraw-Hill)
+    \item Clint Bodungen, Bryan Singer, Aaron Shbeeb, Kyle Wilhoit, Stephen Hilt -- \textit{Hacking Exposed Industrial Control Systems} (McGraw-Hill)
+    \item Andrew A. Bochman, Sarah Freeman -- \textit{Countering Cyber Sabotage: Introducing Consequence-\allowbreak Driven, Cyber-\allowbreak Informed Engineering (CCE)} (CRC Press)
 \end{itemize}
 
 \vfill
 \begin{center}
-\textcolor{mediumgray}{\rule{0.5\textwidth}{0.5pt}}\\[1em]
-\textcolor{mediumgray}{\small Part of the OT Security Learning Series}
+\textit{Part of the OT Security Learning Series}
 \end{center}
 
 \end{document}

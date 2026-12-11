@@ -6,6 +6,7 @@ TEX = pdflatex
 TEXFLAGS = -interaction=nonstopmode -halt-on-error
 BUILD_DIR = build
 TEMPLATE_DIR = templates
+SKELETON_DIR = $(TEMPLATE_DIR)/skeleton
 STYLE_FILE = $(TEMPLATE_DIR)/otsec-template.sty
 POSTER_STYLE = $(TEMPLATE_DIR)/otsec-poster.sty
 
@@ -27,12 +28,14 @@ POSTER_PATHS := $(POSTER_PATHS:/=)
 POSTER_TOPICS := $(notdir $(POSTER_PATHS))
 
 # Colors for output
-GREEN = \033[0;32m
-YELLOW = \033[0;33m
-RED = \033[0;31m
-CYAN = \033[0;36m
-PURPLE = \033[0;35m
-NC = \033[0m
+# (real ESC characters so plain `echo` works with both dash and bash as /bin/sh)
+ESC := $(shell printf '\033')
+GREEN = $(ESC)[0;32m
+YELLOW = $(ESC)[0;33m
+RED = $(ESC)[0;31m
+CYAN = $(ESC)[0;36m
+PURPLE = $(ESC)[0;35m
+NC = $(ESC)[0m
 
 # Default target - build all documents
 .PHONY: all
@@ -175,9 +178,9 @@ distclean: clean
 watch:
 	@echo "$(YELLOW)[WATCH]$(NC) Watching for changes... (Ctrl+C to stop)"
 	@while true; do \
-		inotifywait -q -r -e modify $(TOPIC_PATHS) $(STYLE_FILE) 2>/dev/null; \
+		inotifywait -q -r -e modify $(TOPIC_PATHS) $(STYLE_FILE) $(POSTER_STYLE) 2>/dev/null; \
 		echo "$(YELLOW)[CHANGE]$(NC) Rebuilding..."; \
-		$(MAKE) all; \
+		$(MAKE) all posters; \
 	done
 
 # List all topics
@@ -236,55 +239,12 @@ new:
 		exit 1; \
 	fi; \
 	mkdir -p "$$CATDIR/$(NAME)/images"; \
-	echo '% ============================================================================' > "$$CATDIR/$(NAME)/document.tex"; \
-	echo '%  $(NAME) - OT Security Learning Resource' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '% ============================================================================' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '\\documentclass[11pt,a4paper]{article}' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '\\usepackage{otsec-template}' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '\\begin{document}' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '\\maketitlepage' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '    {Your Title Here}' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '    {Subtitle description}' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '    {OT Security Learning Series}' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '    {Document XXX \\quad|\\quad January 2026}' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '    {Your Name}' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '\\tableofcontents' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '\\newpage' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '\\section{Introduction}' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo 'Your content here.' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '\\end{document}' >> "$$CATDIR/$(NAME)/document.tex"; \
-	echo '% ============================================================================' > "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '%  $(NAME) - Poster / Cheat Sheet' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '% ============================================================================' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '\\documentclass[9pt,a4paper]{extarticle}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '\\usepackage{otsec-poster}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '\\usepackage{float}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '\\begin{document}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '\\makepostertitle' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '    {Your Title Here}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '    {Subtitle description}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '    {Poster XXX}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '    {Matthias Niedermaier}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '\\begin{multicols}{3}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '\\section{Overview}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo 'Your content here.' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '\\end{multicols}' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '' >> "$$CATDIR/$(NAME)/poster.tex"; \
-	echo '\\end{document}' >> "$$CATDIR/$(NAME)/poster.tex"; \
+	DOCNUM=$$(echo $(NAME) | grep -oE '^[0-9]{3}'); \
+	DOCDATE=$$(LC_TIME=C date +'%B %Y'); \
+	for f in document poster; do \
+		sed -e "s/@NAME@/$(NAME)/g" -e "s/@NUM@/$$DOCNUM/g" -e "s/@DATE@/$$DOCDATE/g" \
+			$(SKELETON_DIR)/$$f.tex > "$$CATDIR/$(NAME)/$$f.tex"; \
+	done; \
 	echo "$(GREEN)[DONE]$(NC) Created $$CATDIR/$(NAME)/"; \
 	echo "       Document and poster skeleton will be auto-detected on next build"
 
@@ -308,7 +268,7 @@ help:
 	@echo "  posters-parallel Build all posters in parallel"
 	@echo ""
 	@echo "$(CYAN)Validation Targets:$(NC)"
-	@echo "  check-poster-fill    Check poster content fill (>= 85%%)"
+	@echo "  check-poster-fill    Check poster content fill (>= 85%)"
 	@echo "  check-missing-posters Find documents without poster.tex"
 	@echo ""
 	@echo "$(CYAN)Utility Targets:$(NC)"

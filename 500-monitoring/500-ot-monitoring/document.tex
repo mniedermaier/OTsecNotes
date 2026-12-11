@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={OT Network Monitoring},
@@ -20,7 +29,7 @@
     {OT Network Monitoring}
     {Visibility and Detection in Industrial Networks}
     {OT Security Learning Series}
-    {Document 500 \quad|\quad January 2026}
+    {Document 500 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -36,11 +45,13 @@
 
 \section{Introduction}
 
-Network monitoring in OT environments provides visibility into industrial communications, enabling detection of anomalies, threats, and operational issues. Unlike IT monitoring, OT monitoring must account for specialized protocols, safety constraints, and the critical nature of industrial processes.
-
 \begin{infobox}
 You cannot protect what you cannot see. OT network monitoring is foundational to any industrial security program---it enables asset discovery, threat detection, and incident response.
 \end{infobox}
+
+Network monitoring in OT environments provides visibility into industrial communications, enabling detection of anomalies, threats, and operational issues. Unlike IT monitoring, OT monitoring must account for specialized protocols, safety constraints, and the critical nature of industrial processes.
+
+Industrial networks have a property that works in the defender's favor: they are highly deterministic. The same controllers talk to the same HMIs using the same function codes at the same polling intervals, day after day. Deviations from this predictable pattern---a new engineering connection, an unexpected firmware download, a write command from an unfamiliar host---stand out far more clearly than they would in a busy enterprise network. Well-placed passive sensors turn this determinism into a powerful detection capability.
 
 \subsection{Key Differences from IT Monitoring}
 
@@ -125,6 +136,76 @@ Monitor at key network boundaries:
     \item \textbf{Remote access:} VPN and jump server traffic
 \end{itemize}
 
+Figure~\ref{fig:sensor-placement} shows a typical passive monitoring architecture. Traffic is copied from switches at each Purdue level via TAPs or SPAN ports to dedicated sensors. Sensors forward metadata and alerts---not raw traffic---over a separate, out-of-band management network to a central console, so that the monitoring infrastructure itself never adds load or new paths to the control network.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    lvl/.style={rectangle, draw=#1, thick, fill=#1!12, rounded corners=3pt,
+                minimum width=6.2cm, minimum height=0.85cm, align=left,
+                text width=4.6cm, font=\small},
+    sw/.style={rectangle, draw=otprimary, thick, fill=white, rounded corners=2pt,
+               minimum width=1.1cm, minimum height=0.5cm, font=\scriptsize\bfseries},
+    sensor/.style={rectangle, draw=otaccent, thick, fill=otaccent!15, rounded corners=3pt,
+                   minimum width=1.9cm, minimum height=0.6cm, font=\small, align=center},
+    console/.style={rectangle, draw=otprimary, thick, fill=otprimary!10, rounded corners=3pt,
+                    minimum width=2.4cm, minimum height=1.4cm, font=\small, align=center},
+    copy/.style={->, thick, dashed, >=stealth, draw=otaccent},
+    mgmt/.style={->, thick, >=stealth, draw=otprimary}
+]
+    % Purdue levels
+    \node[lvl=zone4]  (l4)  at (0,4.0) {\textbf{L4/5} Enterprise IT};
+    \node[lvl=zone35] (dmz) at (0,3.0) {\textbf{L3.5} Industrial DMZ};
+    \node[lvl=zone3]  (l3)  at (0,2.0) {\textbf{L3} Operations (historian)};
+    \node[lvl=zone2]  (l2)  at (0,1.0) {\textbf{L2} Supervisory (HMI)};
+    \node[lvl=zone1]  (l1)  at (0,0.0) {\textbf{L1} Control (PLC, RTU)};
+    \node[lvl=zone0]  (l0)  at (0,-1.0) {\textbf{L0} Process (field I/O)};
+
+    % Switches
+    \node[sw] (swd) at (2.5,3.0) {FW};
+    \node[sw] (sw3) at (2.5,2.0) {SW};
+    \node[sw] (sw2) at (2.5,1.0) {SW};
+    \node[sw] (sw1) at (2.5,0.0) {SW};
+
+    % Sensors
+    \node[sensor] (s3) at (5.6,3.0) {Sensor (TAP)};
+    \node[sensor] (s2) at (5.6,1.5) {Sensor (SPAN)};
+    \node[sensor] (s1) at (5.6,0.0) {Sensor (TAP)};
+
+    \draw[copy] (swd.east) -- (s3.west);
+    \draw[copy] (sw3.east) -- (s2.west);
+    \draw[copy] (sw2.east) -- (s2.west);
+    \draw[copy] (sw1.east) -- (s1.west);
+
+    % Console
+    \node[console] (con) at (9.0,1.5) {Monitoring\\Console\\(L3)};
+    \draw[mgmt] (s3.east) -- (con.west);
+    \draw[mgmt] (s2.east) -- (con.west);
+    \draw[mgmt] (s1.east) -- (con.west);
+
+    \node[font=\scriptsize, text=mediumgray, align=center] at (9.0,0.3) {alerts \& metadata\\to SIEM / SOC};
+    \node[font=\scriptsize, text=otaccent, align=center] at (4.4,-1.0) {copied traffic\\(receive-only)};
+    \node[font=\scriptsize, text=otprimary, align=center] at (7.4,-1.0) {out-of-band\\management};
+\end{tikzpicture}
+\caption{Passive monitoring architecture: TAP/SPAN feeds across Purdue levels}
+\label{fig:sensor-placement}
+\end{figure}
+
+\begin{tipbox}
+Level 0 field buses (4--20\,mA, HART, serial fieldbuses) are usually invisible to IP-based sensors. Visibility below Level 1 typically requires process data from historians or dedicated serial taps.
+\end{tipbox}
+
+\subsection{Sensor Sizing and Data Retention}
+
+Plan the monitoring infrastructure before buying hardware:
+
+\begin{itemize}
+    \item \textbf{Bandwidth:} Size sensors for peak, not average, traffic on each monitored link; a full-duplex 1\,Gbit/s link can produce up to 2\,Gbit/s of copied traffic
+    \item \textbf{Oversubscription:} Aggregating many SPAN sources into one port silently drops packets once the destination port saturates
+    \item \textbf{Retention:} Keep protocol metadata and alerts for months; keep full packet capture for days, or capture selectively on critical segments
+    \item \textbf{Time synchronization:} Synchronize all sensors to a trusted time source so events can be correlated across zones
+\end{itemize}
+
 % ----------------------------------------------------------------------------
 %  DETECTION CAPABILITIES
 % ----------------------------------------------------------------------------
@@ -154,6 +235,29 @@ Passive monitoring reveals:
     \item \textbf{Malware C2:} Known bad IPs, DNS anomalies
 \end{itemize}
 \end{conceptbox}
+
+\subsection{Baselining Normal Behavior}
+
+Detection quality depends on a well-understood baseline. During an initial learning period, typically several weeks covering normal production cycles, the monitoring system records which hosts communicate, over which protocols, with which function codes, and how often. Engineers then review the baseline to make sure malicious or misconfigured traffic is not accidentally learned as ``normal.''
+
+\begin{center}
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{p{3.5cm}p{9.5cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Baseline Element} & \textcolor{white}{\bfseries Example Deviation Worth Alerting On} \\
+\midrule
+Communication pairs & HMI suddenly talks directly to a PLC in another cell \\
+Function codes & Write or program-download commands outside maintenance windows \\
+Polling intervals & Cyclic traffic stops or changes frequency \\
+Firmware/device identity & Device reports a different firmware or model string \\
+External connections & Any Level 1/2 device reaching the Internet or Level 4 \\
+\end{tabular}
+\end{center}
+
+\begin{warningbox}
+Re-baseline after every approved change (new devices, logic updates, network modifications). A stale baseline either floods analysts with false positives or hides real changes.
+\end{warningbox}
 
 \subsection{Operational Anomalies}
 
@@ -209,32 +313,69 @@ Enterprise Integration & OPC UA, OPC DA \\
 \end{itemize}
 \end{warningbox}
 
+\subsection{Alert Triage with Operations}
+
+Many OT alerts have a benign operational explanation: a technician downloading logic, a vendor connecting for support, or a commissioning test. Effective triage therefore requires a fast path to operations staff who can confirm whether an observed action was planned. Linking alerts to the change management system and to maintenance schedules dramatically reduces investigation time.
+
+\begin{successbox}
+\textbf{Monitoring program essentials:}
+\begin{itemize}
+    \item Start passive, at the IT/OT boundary and around the most critical cells
+    \item Build and review a baseline before enabling high-volume alerting
+    \item Prioritize alerts on writes, program downloads, and new remote connections
+    \item Agree on escalation paths with operations before the first real incident
+\end{itemize}
+\end{successbox}
+
 % ----------------------------------------------------------------------------
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Visibility First:} Network monitoring underpins asset discovery, threat detection, and incident response in OT
+    \item \textbf{Passive by Default:} Use TAPs and SPAN ports; avoid active scanning on production networks
+    \item \textbf{Strategic Placement:} Monitor the IT/OT boundary, Purdue level transitions, remote access paths, and critical assets
+    \item \textbf{Protocol Awareness:} Deep inspection of industrial protocols is required to spot dangerous writes and program changes
+    \item \textbf{Baseline Determinism:} Predictable OT traffic makes deviations stand out---but baselines must be reviewed and kept current
+    \item \textbf{Operational Context:} Triage alerts together with operations and change management to separate threats from planned work
+\end{itemize}
+\end{definitionbox}
+
 \section{Further Reading}
 
-\subsection*{Standards}
+\subsection*{Standards and Guidelines}
 \begin{itemize}
     \item \textbf{NIST SP 800-82 Rev. 3} -- Guide to OT Security\\
           \url{https://csrc.nist.gov/pubs/sp/800/82/r3/final}
     \item \textbf{IEC 62443-3-3} -- System Security Requirements\\
           \url{https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards}
+    \item \textbf{NIST SP 800-94} -- Guide to Intrusion Detection and Prevention Systems\\
+          \url{https://csrc.nist.gov/pubs/sp/800/94/final}
 \end{itemize}
 
 \subsection*{Resources}
 \begin{itemize}
-    \item \textbf{CISA} -- ICS Network Monitoring\\
-          \url{https://www.cisa.gov/resources-tools/resources}
+    \item \textbf{CISA} -- Industrial Control Systems\\
+          \url{https://www.cisa.gov/topics/industrial-control-systems}
     \item \textbf{MITRE ATT\&CK for ICS}\\
-          \url{https://attack.mitre.org/techniques/ics/}
+          \url{https://attack.mitre.org/matrices/ics/}
+    \item \textbf{SANS ICS} -- Industrial Control Systems Security\\
+          \url{https://www.sans.org/cybersecurity-focus-areas/industrial-control-systems-security}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Richard Bejtlich -- \textit{The Practice of Network Security Monitoring} (No Starch Press)
+    \item Chris Sanders, Jason Smith -- \textit{Applied Network Security Monitoring} (Syngress)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
 \end{itemize}
 
 \vfill
 \begin{center}
-\textcolor{mediumgray}{\rule{0.5\textwidth}{0.5pt}}\\[1em]
-\textcolor{mediumgray}{\small Part of the OT Security Learning Series}
+\textit{Part of the OT Security Learning Series}
 \end{center}
 
 \end{document}

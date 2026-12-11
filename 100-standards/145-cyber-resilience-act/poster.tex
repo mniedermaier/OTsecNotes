@@ -66,15 +66,15 @@ The CRA addresses a fundamental gap: while NIS2 requires operators to secure sys
 \rowcolor{primary}
 \textcolor{white}{\bfseries Category} & \textcolor{white}{\bfseries Risk Level} & \textcolor{white}{\bfseries OT Examples} \\
 \midrule
-Default & Standard & Basic sensors, HMIs \\
-Important I & Higher & Firewalls, IDS, NMS \\
-Important II & Critical & OSes, hypervisors \\
-Critical & Highest & IACS, smart meters \\
+Default & Not listed & Most PLCs, sensors, HMIs \\
+Important I & Annex III & OSes, routers, switches \\
+Important II & Annex III & Firewalls, IDS, hypervisors \\
+Critical & Annex IV & Smart meter gateways \\
 \end{tabular}
 \end{center}
 
 \posterdanger{
-Industrial automation and control systems (IACS) are explicitly listed as \textbf{``critical'' products} in Annex III. Stricter conformity assessment applies to most OT products.
+The final CRA does \textbf{not} list IACS as important or critical products (the 2022 proposal did). Most PLCs and control software are \textbf{default} products, but OT network and security products may fall into Annex III.
 }
 
 \section{\textcolor{accent}{\faIcon{shield-alt}}\hspace{0.4em}Essential Requirements}
@@ -136,34 +136,34 @@ For OT products with 15--25 year lifecycles, the support period creates signific
 \textcolor{white}{\bfseries Category} & \textcolor{white}{\bfseries Procedure} \\
 \midrule
 Default & Self-assessment by manufacturer \\
-Important I & Self or third-party (standards-based) \\
-Important II & Third-party required (EU-type exam) \\
-Critical & Third-party + certification required \\
+Important I & Self only with harmonised standards \\
+Important II & Third-party required (notified body) \\
+Critical & EU certification where mandated \\
 \end{tabular}
 \end{center}
 
 \postersuccess{
-\textbf{IEC 62443} expected as harmonized standard. Organizations already implementing 62443 have a significant head start -- CRA requirements align closely with IEC 62443 security levels and secure development lifecycle.
+\textbf{Harmonised standards} are being developed by CEN/CENELEC/ETSI. Organizations already implementing \textbf{IEC 62443} have a significant head start -- CRA requirements align closely with IEC 62443 security levels and secure development lifecycle.
 }
 
-\section{\textcolor{accent}{\faIcon{bell}}\hspace{0.4em}Reporting to ENISA}
+\section{\textcolor{accent}{\faIcon{bell}}\hspace{0.4em}Reporting (in force)}
 
 \begin{center}
 \rowcolors{2}{lightgray}{white}
-\begin{tabular}{p{2.5cm}p{1.2cm}p{2.8cm}}
+\begin{tabular}{p{2.3cm}p{1.7cm}p{2.5cm}}
 \rowcolor{primary}
 \textcolor{white}{\bfseries Event} & \textcolor{white}{\bfseries When} & \textcolor{white}{\bfseries Content} \\
 \midrule
 Exploited vuln & 24h & Basic info, impact \\
 Exploited vuln & 72h & Detailed technical info \\
-Exploited vuln & 14 days & Root cause, remediation \\
-Severe incident & 24h & Product security impact \\
+Exploited vuln & 14d after fix & Root cause, remediation \\
+Severe incident & 24h/72h/1mo & Warning, notice, final \\
 \end{tabular}
 \end{center}
 
 \section{\textcolor{accent}{\faIcon{gavel}}\hspace{0.4em}Timeline \& Penalties}
 
-Dec 2024: CRA entered into force. Sep 2026: Reporting obligations apply. \textbf{Dec 2027: Full application}.
+10 Dec 2024: entered into force. 11 Jun 2026: conformity body notification rules apply. \textbf{11 Sep 2026: Art.~14 reporting -- now in force} (to coordinating CSIRT and ENISA). \textbf{11 Dec 2027: full application}.
 
 Penalties: essential requirements up to EUR 15M / 2.5\%; other obligations up to EUR 10M / 2\%. Authorities can order product withdrawal from market.
 

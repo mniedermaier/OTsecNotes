@@ -20,7 +20,7 @@
     {NERC CIP Standards}
     {Critical Infrastructure Protection for the Bulk Electric System}
     {OT Security Learning Series}
-    {Document 130 \quad|\quad January 2026}
+    {Document 130 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 \tableofcontents
@@ -62,9 +62,13 @@ NERC CIP establishes baseline cybersecurity requirements for entities that own, 
 
 \begin{itemize}
     \item \textbf{2003} -- Northeast blackout highlights grid vulnerabilities
-    \item \textbf{2006} -- FERC approves first mandatory CIP standards
+    \item \textbf{2006} -- NERC adopts the first CIP standards (CIP-002 to CIP-009)
+    \item \textbf{2008} -- FERC Order No. 706 approves them as mandatory standards
     \item \textbf{2013} -- CIP Version 5 introduces risk-based approach
-    \item \textbf{2016} -- Supply chain requirements added (CIP-013)
+    \item \textbf{2016} -- FERC Order No. 829 directs NERC to develop a supply chain standard
+    \item \textbf{2018} -- FERC approves CIP-013-1 (Supply Chain Risk Management)
+    \item \textbf{2020} -- CIP-013-1 becomes effective on 1 July 2020
+    \item \textbf{2025} -- FERC Order No. 907 (June) approves CIP-015-1 (Internal Network Security Monitoring)
     \item \textbf{Ongoing} -- Continuous updates to address emerging threats
 \end{itemize}
 
@@ -151,6 +155,8 @@ Impact categorization directly determines which CIP requirements apply. Incorrec
     \node[standard, anchor=west] at (1.0,-9.9) {Supply Chain Risk Management};
     \node[num] at (0,-10.8) {CIP-014};
     \node[standard, anchor=west] at (1.0,-10.8) {Physical Security (Transmission)};
+    \node[num, fill=otsuccess] at (0,-11.7) {CIP-015};
+    \node[standard, anchor=west, draw=otsuccess, fill=otsuccess!10] at (1.0,-11.7) {Internal Network Security Monitoring};
 \end{tikzpicture}
 \caption{NERC CIP standards family (CIP-001 retired)}
 \end{figure}
@@ -267,8 +273,24 @@ Addresses third-party risks:
 \end{itemize}
 
 \begin{tipbox}
-CIP-013 was added after the 2020 SolarWinds incident highlighted supply chain vulnerabilities. It requires entities to assess risks from vendors providing BES Cyber System components.
+FERC Order No. 829 (2016) directed NERC to develop a supply chain standard; CIP-013-1 was approved by FERC in 2018 and became effective on 1 July 2020. It requires entities to assess risks from vendors providing BES Cyber System components. Later supply chain incidents such as SolarWinds underlined its importance.
 \end{tipbox}
+
+\subsection{CIP-015: Internal Network Security Monitoring}
+
+CIP-015-1 is the newest addition to the family. Approved by FERC in June 2025 (Order No. 907), it moves beyond perimeter protection by requiring visibility \emph{inside} the Electronic Security Perimeter:
+
+\begin{itemize}
+    \item \textbf{Scope} -- Networks within the ESP of high-impact BES Cyber Systems and medium-impact BES Cyber Systems with External Routable Connectivity
+    \item \textbf{Collect} -- Identify monitoring locations and collect network traffic data based on risk
+    \item \textbf{Detect} -- Establish baselines and detect anomalous or unauthorized activity
+    \item \textbf{Respond} -- Evaluate detected anomalies and take action
+    \item \textbf{Retain and protect} -- Keep INSM data long enough to support analysis and protect it from tampering
+\end{itemize}
+
+\begin{warningbox}
+In Order No. 907, FERC also directed NERC to extend INSM requirements to Electronic Access Control or Monitoring Systems (EACMS) and Physical Access Control Systems (PACS) outside the ESP. Implementation is phased, so entities should plan sensor placement, data storage, and analyst capacity well ahead of their compliance dates.
+\end{warningbox}
 
 \section{Compliance and Enforcement}
 
@@ -291,7 +313,7 @@ Severe & Critical security failure & \$500,000 -- \$1,000,000+ \\
 \end{table}
 
 \begin{dangerbox}
-NERC CIP violations can result in penalties up to \$1 million per violation per day. In 2019, a single utility was fined \$10 million for 127 violations spanning multiple CIP standards.
+NERC CIP violations can result in penalties of more than \$1 million per violation per day (the statutory maximum is adjusted annually for inflation). In 2019, a single utility was fined \$10 million for 127 violations spanning multiple CIP standards.
 \end{dangerbox}
 
 \subsection{Audit Process}
@@ -352,9 +374,10 @@ Applicability & Electric utilities & All industries & 18 sectors \\
 \begin{itemize}
     \item \textbf{Mandatory Standard:} NERC CIP is legally enforceable in North America with significant financial penalties for non-compliance
     \item \textbf{Impact-Based:} Requirements scale based on High, Medium, or Low impact categorization of BES Cyber Systems
-    \item \textbf{Comprehensive Coverage:} 13 active standards (CIP-002 through CIP-014, CIP-001 retired) address asset identification, access control, security management, incident response, and supply chain
+    \item \textbf{Comprehensive Coverage:} 14 active standards (CIP-002 through CIP-015, CIP-001 retired) address asset identification, access control, security management, incident response, and supply chain
     \item \textbf{Evidence Required:} Compliance requires documented policies, procedures, and evidence of implementation
-    \item \textbf{Supply Chain Focus:} CIP-013 specifically addresses third-party and vendor risks
+    \item \textbf{Supply Chain Focus:} CIP-013 (effective July 2020) specifically addresses third-party and vendor risks
+    \item \textbf{Internal Monitoring:} CIP-015 (FERC Order No. 907, 2025) requires internal network security monitoring inside high and medium impact ESPs
     \item \textbf{Continuous Process:} Annual self-certifications, regular audits, and ongoing updates require sustained compliance effort
 \end{itemize}
 \end{definitionbox}
@@ -380,7 +403,7 @@ Applicability & Electric utilities & All industries & 18 sectors \\
 \subsection*{Books}
 \begin{itemize}
     \item Ginter -- \textit{SCADA Security} (Abterra Technologies)
-    \item Knapp \& Langill -- \textit{Industrial Network Security} (Syngress)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
 \end{itemize}
 
 \vfill

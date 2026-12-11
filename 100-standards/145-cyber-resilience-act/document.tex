@@ -20,7 +20,7 @@
     {EU Cyber Resilience Act}
     {Product Security Requirements for Digital Elements}
     {OT Security Learning Series}
-    {Document 145 \quad|\quad January 2026}
+    {Document 145 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 \tableofcontents
@@ -34,7 +34,9 @@ The Cyber Resilience Act (CRA) is an EU regulation establishing mandatory cybers
 
 The CRA addresses a fundamental gap in EU cybersecurity regulation: while NIS2 requires operators to secure their systems, the products they purchase often lack basic security features. The CRA shifts responsibility to manufacturers to build security into products from design through end-of-life.
 
-For OT asset owners, the CRA will improve the baseline security of industrial products. For OT vendors and integrators, it creates new compliance obligations that affect product development, documentation, and support.
+The CRA (Regulation (EU) 2024/2847) entered into force on 10 December 2024 and applies in stages. Since 11 September 2026, manufacturers must already report actively exploited vulnerabilities and severe incidents; the full set of product requirements applies from 11 December 2027.
+
+For OT asset owners, the CRA improves the baseline security of industrial products as compliant products reach the market. For OT vendors and integrators, it creates compliance obligations that affect product development, documentation, and support -- and the reporting obligations are already in force.
 
 \section{Scope and Applicability}
 
@@ -94,16 +96,16 @@ The CRA does not apply to:
 \rowcolor{primary}
 \textcolor{white}{\bfseries Category} & \textcolor{white}{\bfseries Description} & \textcolor{white}{\bfseries OT Examples} \\
 \midrule
-Default & Standard products & Basic sensors, simple HMIs \\
-Important Class I & Higher risk products & Firewalls, IDS, network management \\
-Important Class II & Critical products & Operating systems, hypervisors \\
-Critical & Highest risk & Industrial automation systems, smart meters \\
+Default & All products not listed in Annexes III/IV & Most PLCs, sensors, HMI and SCADA software \\
+Important Class I & Annex III, Class I & Operating systems, routers and switches, network management, SIEM \\
+Important Class II & Annex III, Class II & Firewalls, IDS/IPS, hypervisors \\
+Critical & Annex IV & Smart meter gateways, security boxes, smartcards \\
 \end{tabular}
 \caption{CRA product risk categories}
 \end{table}
 
 \begin{warningbox}
-Industrial automation and control systems (IACS) are explicitly listed as ``critical'' products in Annex III of the CRA. This means stricter conformity assessment procedures apply to most OT products.
+The Commission's 2022 proposal listed industrial automation and control systems as important products, but the final regulation does not. Most PLCs and control system software therefore fall into the \textbf{default} category -- yet OT network equipment, industrial firewalls, IDS, and operating systems embedded in OT products can fall into the important classes. Manufacturers should classify each product by its core functionality against Annexes III and IV.
 \end{warningbox}
 
 \section{Essential Requirements}
@@ -222,9 +224,9 @@ Cooperation & Assist market surveillance authorities \\
 \textcolor{white}{\bfseries Category} & \textcolor{white}{\bfseries Procedure} & \textcolor{white}{\bfseries Description} \\
 \midrule
 Default Products & Self-assessment & Internal control by manufacturer \\
-Important Class I & Self or Third-party & Standards-based or notified body \\
-Important Class II & Third-party required & EU-type examination \\
-Critical Products & Third-party required & EU-type examination + certification \\
+Important Class I & Self or third-party & Self-assessment only if harmonised standards or certification fully applied \\
+Important Class II & Third-party required & EU-type examination or full quality assurance by notified body \\
+Critical Products & Certification & European cybersecurity certification where mandated, otherwise as Class II \\
 \end{tabular}
 \caption{Conformity assessment procedures by category}
 \end{table}
@@ -234,13 +236,13 @@ Critical Products & Third-party required & EU-type examination + certification \
 Compliance with harmonized standards provides presumption of conformity:
 
 \begin{itemize}
-    \item \textbf{IEC 62443 Series} -- Expected to be referenced for industrial products
-    \item \textbf{ISO/IEC 27001} -- For organizational security management
-    \item \textbf{Common Criteria} -- For product security evaluation
+    \item \textbf{CRA harmonised standards} -- Being developed by CEN, CENELEC, and ETSI under a Commission standardisation request
+    \item \textbf{IEC 62443 Series} -- Widely used as a technical basis for industrial products
+    \item \textbf{European cybersecurity certification} -- Certificates under EU schemes (e.g., EUCC, based on Common Criteria) can support conformity
 \end{itemize}
 
 \begin{successbox}
-Organizations already implementing IEC 62443 for OT products will have a significant head start on CRA compliance. The CRA's essential requirements align closely with IEC 62443's security levels and secure development lifecycle.
+Organizations already implementing IEC 62443 for OT products have a significant head start on CRA compliance. The CRA's essential requirements align closely with IEC 62443's security levels and secure development lifecycle.
 \end{successbox}
 
 \section{Incident and Vulnerability Reporting}
@@ -248,7 +250,7 @@ Organizations already implementing IEC 62443 for OT products will have a signifi
 \subsection{Reporting Requirements}
 
 \begin{dangerbox}
-The CRA introduces mandatory vulnerability and incident reporting to ENISA. Actively exploited vulnerabilities must be reported within 24 hours---a significant operational requirement for manufacturers.
+Since \textbf{11 September 2026}, manufacturers must report actively exploited vulnerabilities and severe incidents (Article 14) simultaneously to the CSIRT designated as coordinator and to ENISA via the single reporting platform. The first warning is due within 24 hours---a significant operational requirement. The obligation covers all products with digital elements on the EU market, including those placed on the market before December 2027.
 \end{dangerbox}
 
 \begin{table}[H]
@@ -261,8 +263,8 @@ The CRA introduces mandatory vulnerability and incident reporting to ENISA. Acti
 \midrule
 Exploited vulnerability & 24 hours (early warning) & Basic information, impact \\
 Exploited vulnerability & 72 hours (notification) & Detailed technical info \\
-Exploited vulnerability & 14 days (final report) & Root cause, remediation \\
-Severe incident & 24 hours & Impact on product security \\
+Exploited vulnerability & 14 days after fix available (final report) & Root cause, remediation \\
+Severe incident & 24 h / 72 h / 1 month & Early warning, notification, final report \\
 \end{tabular}
 \caption{CRA reporting timelines}
 \end{table}
@@ -306,9 +308,10 @@ Severe incident & 24 hours & Impact on product security \\
 \rowcolor{primary}
 \textcolor{white}{\bfseries Date} & \textcolor{white}{\bfseries Milestone} \\
 \midrule
-December 2024 & CRA entered into force \\
-September 2026 & Reporting obligations apply \\
-December 2027 & Full application of all requirements \\
+10 December 2024 & CRA entered into force \\
+11 June 2026 & Provisions on notification of conformity assessment bodies apply \\
+11 September 2026 & Vulnerability and incident reporting obligations (Art.~14) apply -- \textbf{now in force} \\
+11 December 2027 & Full application of all requirements \\
 \end{tabular}
 \caption{CRA implementation timeline}
 \end{table}
@@ -327,10 +330,11 @@ December 2027 & Full application of all requirements \\
 \subsection{For Asset Owners}
 
 \begin{itemize}
-    \item Products will have better baseline security
-    \item Security documentation will be available for procurement decisions
-    \item Support periods and end-of-life dates will be clearly stated
-    \item Vulnerability information will be more readily available
+    \item From December 2027, new products must meet baseline security requirements
+    \item Security documentation becomes available for procurement decisions
+    \item Support periods and end-of-life dates must be clearly stated
+    \item Exploited vulnerabilities in products are already being reported to authorities since September 2026
+    \item Procurement contracts should now require CRA conformity for deliveries from December 2027
 \end{itemize}
 
 \subsection{For Vendors and Integrators}
@@ -348,11 +352,11 @@ December 2027 & Full application of all requirements \\
 \begin{definitionbox}{Key Takeaways}
 \begin{itemize}
     \item \textbf{Product Focus:} The CRA regulates products with digital elements, complementing NIS2's focus on operators
-    \item \textbf{OT Coverage:} Industrial automation systems are classified as ``critical'' products with stricter requirements
+    \item \textbf{OT Coverage:} Most PLCs and control software are default products; OT network and security products may be important products
     \item \textbf{Security by Design:} Products must be designed securely, delivered in secure default configuration, with no default passwords
     \item \textbf{Vulnerability Handling:} Manufacturers must manage vulnerabilities and report exploited ones within 24 hours
     \item \textbf{Support Period:} Security updates required for minimum 5 years or product lifetime
-    \item \textbf{Full Application:} December 2027; organizations should begin preparation now
+    \item \textbf{Timeline:} In force since December 2024; reporting obligations apply since 11 September 2026; full application on 11 December 2027
 \end{itemize}
 \end{definitionbox}
 
@@ -368,7 +372,7 @@ December 2027 & Full application of all requirements \\
 
 \subsection*{Standards}
 \begin{itemize}
-    \item \textbf{IEC 62443} -- Industrial automation security (expected harmonized standard)\\
+    \item \textbf{IEC 62443} -- Industrial automation security (technical basis for industrial products)\\
           \url{https://webstore.iec.ch/publication/7029}
 \end{itemize}
 
@@ -376,6 +380,12 @@ December 2027 & Full application of all requirements \\
 \begin{itemize}
     \item \textbf{ENISA} -- EU Agency for Cybersecurity\\
           \url{https://www.enisa.europa.eu/}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Pascal Ackerman -- \textit{Industrial Cybersecurity}, 2nd ed. (Packt)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
 \end{itemize}
 
 \vfill

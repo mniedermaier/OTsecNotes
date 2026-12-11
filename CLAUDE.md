@@ -67,7 +67,7 @@ Documents are auto-detected by the Makefile. Run `make list` to see all availabl
 - `308-zero-trust-ot` - Zero Trust for OT
 - `309-purdue-model-limitations` - Purdue Model Limitations
 
-**400-threats/** (10 documents)
+**400-threats/** (11 documents)
 - `400-ot-incidents-overview` - OT Security Incidents Overview
 - `410-stuxnet` - Stuxnet
 - `411-ukraine-power-grid` - Ukraine Power Grid Attacks
@@ -78,6 +78,7 @@ Documents are auto-detected by the Makefile. Run `make list` to see all availabl
 - `420-ot-attack-vectors` - OT Attack Vectors
 - `421-cyber-kill-chain` - ICS Cyber Kill Chain
 - `422-supply-chain-attacks` - OT Supply Chain Attacks
+- `423-ransomware-ot` - Ransomware in OT Environments
 
 **500-monitoring/** (6 documents)
 - `500-ot-monitoring` - OT Network Monitoring
@@ -94,14 +95,15 @@ Documents are auto-detected by the Makefile. Run `make list` to see all availabl
 - `630-recovery-procedures` - Recovery Procedures
 - `650-tabletop-exercises` - OT Tabletop Exercises
 
-**700-assessments/** (5 documents)
+**700-assessments/** (6 documents)
 - `700-ot-risk-assessment` - OT Risk Assessment
 - `710-ot-pentesting` - OT Penetration Testing
 - `720-vulnerability-management` - OT Vulnerability Management
 - `730-security-audits` - OT Security Audits
 - `740-security-maturity` - OT Security Maturity Models
+- `750-security-testbeds` - Industrial Security Testbeds
 
-**800-solutions/** (11 documents)
+**800-solutions/** (12 documents)
 - `810-application-whitelisting` - Application Whitelisting & System Lockdown
 - `820-network-access-control` - Network Access Control
 - `830-endpoint-protection` - Endpoint Protection
@@ -113,6 +115,7 @@ Documents are auto-detected by the Makefile. Run `make list` to see all availabl
 - `870-encryption-in-ot` - Encryption in OT Environments
 - `880-privileged-access` - Privileged Access Management
 - `890-device-management` - Device Management in OT
+- `895-security-awareness` - Security Awareness Training for OT
 
 ## Project Structure
 ```
@@ -120,7 +123,7 @@ OTsecNotes/
 ├── 000-fundamentals/         # Category folders contain documents
 │   ├── 001-it-vs-ot/
 │   │   ├── document.tex
-│   │   ├── poster.tex        # Optional: 1-page cheat sheet
+│   │   ├── poster.tex        # Required: 1-page cheat sheet
 │   │   ├── images/
 │   │   ├── 001-it-vs-ot.pdf
 │   │   └── 001-it-vs-ot-poster.pdf
@@ -135,7 +138,13 @@ OTsecNotes/
 ├── 800-solutions/
 ├── templates/
 │   ├── otsec-template.sty    # Shared LaTeX style - ALL docs use this
-│   └── otsec-poster.sty      # Poster template - loads otsec-template.sty
+│   ├── otsec-poster.sty      # Poster template - loads otsec-template.sty
+│   └── skeleton/             # document.tex / poster.tex used by `make new`
+├── scripts/
+│   ├── check-poster-fill.py  # Poster fill check (CI + make check-poster-fill)
+│   ├── generate-search-index.sh  # Website full-text search index
+│   └── generate-index.sh     # Website index.html (called by CI deploy job)
+├── pages/viewer.html         # Website PDF viewer
 ├── .github/workflows/
 │   └── build-pdfs.yml        # GitHub Actions CI/CD
 ├── Makefile                  # Build system
@@ -382,13 +391,13 @@ make check-poster-fill      # Check poster content fill >= 85%
 make check-missing-posters  # Find documents without poster.tex
 ```
 
-**Note:** When creating a new document with `make new`, it is automatically placed in the correct category folder based on its number prefix (e.g., `203-topic` goes into `200-protocols/`). A poster skeleton (`poster.tex`) is also created alongside `document.tex`.
+**Note:** When creating a new document with `make new`, it is automatically placed in the correct category folder based on its number prefix (e.g., `203-topic` goes into `200-protocols/`). `document.tex` and `poster.tex` are generated from `templates/skeleton/` (number and current month filled in), already containing the required structure.
 
 ## Style Guidelines
 
 ### Content Rules
 - Do NOT reference specific vendor solutions/products
-- Do NOT include training programs or certifications
+- Do NOT include training programs or certifications (this includes Further Reading links to commercial courses)
 - Do NOT reference other documents in the series (e.g., "See Document 410") - each document must be standalone to avoid maintenance complexity
 - Do NOT exceed 10 pages per document - keep content focused and concise
 - DO include standards, government resources, and books in Further Reading
@@ -482,7 +491,7 @@ The title page features a shield with gear icon (top right) representing industr
 - Zone 4/5: `#DC2626` (red)
 
 ## GitHub Actions
-- Builds PDFs on push to main
+- Builds PDFs and posters on push to main; fails if any document/poster does not build, a document exceeds 10 pages, or a poster exceeds 1 page (poster fill < 85% only warns)
 - Uploads as artifacts (30 day retention)
 - Deploys to GitHub Pages with index page
 - Enable Pages in repo Settings → Source: "GitHub Actions"

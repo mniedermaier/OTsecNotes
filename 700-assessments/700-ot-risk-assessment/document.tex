@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={OT Risk Assessment},
@@ -20,7 +29,7 @@
     {OT Risk Assessment}
     {Assessing Cybersecurity Risk in Industrial Environments}
     {OT Security Learning Series}
-    {Document 700 \quad|\quad January 2026}
+    {Document 700 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -41,6 +50,8 @@ Risk assessment in OT environments must consider factors beyond traditional IT s
 \begin{infobox}
 OT risk assessment bridges cybersecurity and process safety. It requires collaboration between security professionals, engineers, and operations staff to accurately evaluate threats and their potential consequences.
 \end{infobox}
+
+In IT, a compromise typically ends with lost or stolen data. In OT, the worst case is a physical event: an overpressure, a release of hazardous material, a blackout, or injured personnel. A credible OT risk assessment therefore starts from the process and its hazards and asks how a cyber attack could cause or enable them, rather than starting from a list of software vulnerabilities. The results drive investment decisions, target security levels for zones, and the selection of controls that protect the process without disrupting it.
 
 \subsection{OT vs IT Risk Considerations}
 
@@ -79,6 +90,8 @@ Patching & Regular updates & Constrained by operations \\
 \end{itemize}
 \end{conceptbox}
 
+In practice, many organizations simplify this to \textbf{Risk = Likelihood $\times$ Consequence}, where likelihood combines threat and vulnerability. Estimating likelihood for targeted cyber attacks is difficult because there is little historical data; consequence, in contrast, can be derived from existing engineering studies and is usually the more reliable input.
+
 \subsection{Consequence Categories}
 
 OT risk assessment must consider multiple impact types:
@@ -91,6 +104,39 @@ OT risk assessment must consider multiple impact types:
     \item \textbf{Reputational:} Customer and public trust
     \item \textbf{Regulatory:} Fines, compliance violations
 \end{itemize}
+
+Consequences should be rated on a common scale agreed with safety and operations teams. Ideally, the scale is aligned with the corporate risk matrix already used for process safety, so that cyber risks can be compared directly with other operational risks.
+
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{p{2.2cm}p{3.6cm}p{3.6cm}p{3.6cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Level} & \textcolor{white}{\bfseries Safety} & \textcolor{white}{\bfseries Environment} & \textcolor{white}{\bfseries Operations} \\
+\midrule
+1 Negligible & No injury & No release & Minutes of disruption \\
+2 Minor & First-aid case & Contained on site & Hours of lost production \\
+3 Moderate & Lost-time injury & Reportable release & Days of lost production \\
+4 Major & Permanent injury or single fatality & Off-site release & Weeks, major equipment damage \\
+5 Catastrophic & Multiple fatalities & Major off-site damage & Plant loss, long-term outage \\
+\end{tabular}
+\caption{Example consequence severity scale}
+\end{table}
+
+\subsection{Cyber and Process Safety Integration}
+
+Process hazard analyses (PHA) such as HAZOP and Layer of Protection Analysis (LOPA) already identify hazardous scenarios and the safeguards that prevent them. A \textbf{cyber PHA} (sometimes called Cyber HAZOP) reuses these studies and asks, for each scenario, whether a cyber attack could initiate the deviation or defeat a safeguard. Key questions include:
+
+\begin{itemize}
+    \item Can an attacker manipulate setpoints, logic, or alarms that lead to the hazard?
+    \item Are the protection layers (BPCS, SIS, alarms) independent, or do they share networks and engineering workstations?
+    \item Which non-hackable safeguards exist, such as relief valves, mechanical interlocks, or rupture discs?
+\end{itemize}
+
+\begin{tipbox}
+Consequence-driven approaches start from the worst outcomes for the business and work backwards to the digital assets that could cause them. Protecting these few high-consequence targets with engineering controls is often more effective than spreading effort across every vulnerability.
+\end{tipbox}
 
 % ----------------------------------------------------------------------------
 %  IEC 62443 APPROACH
@@ -110,6 +156,34 @@ IEC 62443-3-2 defines a systematic approach:
     \item \textbf{Document security requirements}
 \end{enumerate}
 
+A high-level (initial) assessment first determines the worst-case unmitigated consequences of the system under consideration. After partitioning, a \textbf{detailed risk assessment} is performed per zone and conduit to check whether the existing countermeasures bring risk down to the organization's tolerable level. If not, the target security level is raised or additional countermeasures are specified.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    stepbox/.style={rectangle, draw=otprimary, thick, fill=otaccent!15, rounded corners=3pt, minimum width=3.1cm, minimum height=1.1cm, align=center, font=\small},
+    decision/.style={diamond, draw=otprimary, thick, fill=otwarning!20, aspect=2, align=center, font=\small, inner sep=0pt},
+    arrow/.style={->, thick, >=stealth, draw=otprimary},
+]
+    \node[stepbox] (suc) at (0,0) {Identify system\\under consideration};
+    \node[stepbox] (init) at (4.3,0) {Initial (high-level)\\risk assessment};
+    \node[stepbox] (zc) at (8.6,0) {Partition into\\zones and conduits};
+    \node[stepbox] (det) at (8.6,-2.2) {Detailed risk\\assessment per zone};
+    \node[decision] (tol) at (4.3,-2.2) {Risk\\tolerable?};
+    \node[stepbox, fill=otsuccess!20, draw=otsuccess] (doc) at (0,-2.2) {Document SL-T and\\requirements};
+    \node[stepbox, fill=otdanger!15, draw=otdanger] (cm) at (4.3,-4.4) {Add countermeasures\\or raise SL-T};
+
+    \draw[arrow] (suc) -- (init);
+    \draw[arrow] (init) -- (zc);
+    \draw[arrow] (zc) -- (det);
+    \draw[arrow] (det) -- (tol);
+    \draw[arrow] (tol) -- node[above, font=\small] {Yes} (doc);
+    \draw[arrow] (tol) -- node[right, font=\small] {No} (cm);
+    \draw[arrow] (cm.east) -| (det.south);
+\end{tikzpicture}
+\caption{Risk assessment workflow following IEC 62443-3-2}
+\end{figure}
+
 \subsection{Security Levels}
 
 \begin{center}
@@ -128,40 +202,40 @@ IEC 62443-3-2 defines a systematic approach:
 
 \subsection{Risk Matrix}
 
-\begin{center}
-\begin{tikzpicture}[scale=0.8]
-    % Grid
-    \draw[step=1.5cm, gray, thin] (0,0) grid (6,6);
+A risk matrix combines likelihood and consequence into a single rating that can be used to prioritize treatment. In OT, the consequence axis is anchored in safety and environmental outcomes, so even unlikely scenarios with catastrophic consequences end up in the high or critical range.
 
-    % Colors
-    \fill[success!40] (0,0) rectangle (1.5,1.5);
-    \fill[success!40] (0,1.5) rectangle (1.5,3);
-    \fill[success!40] (1.5,0) rectangle (3,1.5);
-    \fill[warning!40] (0,3) rectangle (1.5,4.5);
-    \fill[warning!40] (1.5,1.5) rectangle (3,3);
-    \fill[warning!40] (3,0) rectangle (4.5,1.5);
-    \fill[warning!40] (0,4.5) rectangle (1.5,6);
-    \fill[warning!40] (1.5,3) rectangle (3,4.5);
-    \fill[warning!40] (3,1.5) rectangle (4.5,3);
-    \fill[warning!40] (4.5,0) rectangle (6,1.5);
-    \fill[danger!40] (1.5,4.5) rectangle (3,6);
-    \fill[danger!40] (3,3) rectangle (4.5,4.5);
-    \fill[danger!40] (4.5,1.5) rectangle (6,3);
-    \fill[danger!40] (3,4.5) rectangle (4.5,6);
-    \fill[danger!40] (4.5,3) rectangle (6,4.5);
-    \fill[danger!60] (4.5,4.5) rectangle (6,6);
-
-    % Labels
-    \node[font=\scriptsize] at (0.75,0.75) {Low};
-    \node[font=\scriptsize] at (2.25,2.25) {Med};
-    \node[font=\scriptsize] at (3.75,3.75) {High};
-    \node[font=\scriptsize] at (5.25,5.25) {Critical};
-
-    % Axes
-    \node[font=\small, rotate=90] at (-0.7,3) {Likelihood};
-    \node[font=\small] at (3,-0.5) {Consequence};
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    cell/.style={rectangle, draw=white, line width=1pt, minimum width=2cm, minimum height=1cm, font=\small\bfseries, text=white},
+    lbl/.style={font=\small, align=center},
+]
+    \def\rcL{otsuccess}\def\rcM{otwarning!55}\def\rcH{orange!90!red}\def\rcC{otdanger!85!black}
+    \def\rxL{white}\def\rxM{otprimary}\def\rxH{white}\def\rxC{white}
+    \def\rtL{Low}\def\rtM{Medium}\def\rtH{High}\def\rtC{Critical}
+    % Ratings: rows = likelihood 1..5 (bottom to top), cols = consequence 1..5
+    \foreach \y/\row in {1/{L,L,M,M,H}, 2/{L,M,M,H,C}, 3/{M,M,H,C,C}, 4/{M,H,C,C,C}, 5/{H,H,C,C,C}} {
+        \foreach \r [count=\x] in \row {
+            \node[cell, fill=\csname rc\r\endcsname, text=\csname rx\r\endcsname] at (\x*2, \y) {\csname rt\r\endcsname};
+        }
+    }
+    % Likelihood labels
+    \foreach \y/\lab in {1/Rare, 2/Unlikely, 3/Possible, 4/Likely, 5/Almost certain} {
+        \node[lbl, anchor=east] at (0.9, \y) {\lab};
+    }
+    % Consequence labels
+    \foreach \x/\lab in {1/{Negligible\\\scriptsize no injury}, 2/{Minor\\\scriptsize first aid}, 3/{Moderate\\\scriptsize lost time}, 4/{Major\\\scriptsize single fatality}, 5/{Catastrophic\\\scriptsize mass casualty}} {
+        \node[lbl, anchor=north, text width=2cm] at (\x*2, 0.4) {\lab};
+    }
+    \node[font=\small\bfseries, rotate=90] at (-1.9, 3) {Likelihood};
+    \node[font=\small\bfseries] at (6, -1.3) {Consequence (safety-anchored)};
 \end{tikzpicture}
-\end{center}
+\caption{Likelihood $\times$ consequence risk matrix with safety-based consequence levels}
+\end{figure}
+
+\begin{warningbox}
+Do not let a low likelihood estimate hide a catastrophic consequence. For scenarios that could cause fatalities or major environmental damage, require engineered safeguards that work regardless of whether the attack is considered likely.
+\end{warningbox}
 
 % ----------------------------------------------------------------------------
 %  ASSESSMENT PROCESS
@@ -277,9 +351,22 @@ Prioritize controls that:
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Consequence first:} OT risk is driven by physical consequences---safety, environment, and production---not by data loss alone
+    \item \textbf{Reuse safety studies:} HAZOP and LOPA results provide hazard scenarios and safeguards that a cyber PHA can build on
+    \item \textbf{Safety-anchored matrix:} Align the cyber risk matrix with the corporate process safety matrix so catastrophic scenarios are never rated low
+    \item \textbf{IEC 62443-3-2 workflow:} Initial assessment, zone and conduit partitioning, detailed assessment, and target security levels per zone
+    \item \textbf{Passive methods:} Gather vulnerability information through documentation, configuration review, and passive monitoring rather than active scanning
+    \item \textbf{Living document:} Maintain a risk register with management sign-off and revisit it after incidents, changes, and new threat intelligence
+\end{itemize}
+\end{definitionbox}
+
 \section{Further Reading}
 
-\subsection*{Standards}
+\subsection*{Standards and Guidelines}
 \begin{itemize}
     \item \textbf{IEC 62443-3-2} -- Security Risk Assessment for System Design\\
           \url{https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards}
@@ -295,10 +382,16 @@ Prioritize controls that:
           \url{https://www.nist.gov/cyberframework}
 \end{itemize}
 
+\subsection*{Books}
+\begin{itemize}
+    \item Andrew A. Bochman, Sarah Freeman -- \textit{Countering Cyber Sabotage: Introducing Consequence-\allowbreak Driven, Cyber-\allowbreak Informed Engineering (CCE)} (CRC Press)
+    \item Douglas W. Hubbard, Richard Seiersen -- \textit{How to Measure Anything in Cybersecurity Risk} (Wiley)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
+\end{itemize}
+
 \vfill
 \begin{center}
-\textcolor{mediumgray}{\rule{0.5\textwidth}{0.5pt}}\\[1em]
-\textcolor{mediumgray}{\small Part of the OT Security Learning Series}
+\textit{Part of the OT Security Learning Series}
 \end{center}
 
 \end{document}

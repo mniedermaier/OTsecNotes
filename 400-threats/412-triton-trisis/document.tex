@@ -29,7 +29,7 @@
     {TRITON / TRISIS}
     {The First Cyber Attack Targeting Safety Instrumented Systems}
     {OT Security Learning Series}
-    {Document 412 \quad|\quad January 2026}
+    {Document 412 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -352,6 +352,23 @@ TRITON prompted significant industry action:
 \end{itemize}
 
 % ----------------------------------------------------------------------------
+%  SUMMARY
+% ----------------------------------------------------------------------------
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Safety systems targeted:} TRITON was the first known malware built to manipulate a Safety Instrumented System, the last line of defense against disasters
+    \item \textbf{Intent to harm:} Disabling the SIS while causing an unsafe process condition could have led to explosions, toxic releases, or loss of life
+    \item \textbf{Failure revealed it:} A coding error tripped the SIS into a safe shutdown, which led to the discovery of the attack
+    \item \textbf{Deep access first:} Attackers moved from IT into the OT network and reached the SIS engineering workstation before deploying the malware
+    \item \textbf{Physical controls help:} Key switches left in program mode allowed remote logic changes; enforce run mode and change management
+    \item \textbf{Isolate and monitor SIS:} Separate SIS networks, harden engineering workstations, and verify safety logic against approved baselines
+\end{itemize}
+\end{definitionbox}
+
+% ----------------------------------------------------------------------------
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
@@ -369,8 +386,8 @@ TRITON prompted significant industry action:
 
 \subsection*{Government Resources}
 \begin{itemize}
-    \item \textbf{CISA} -- MAR-17-352-01 HatMan/TRITON\\
-          \url{https://www.cisa.gov/news-events/analysis-reports}
+    \item \textbf{CISA AA22-083A} -- Russian state-sponsored actors targeting the energy sector (includes the TRITON campaign)\\
+          \url{https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-083a}
     \item \textbf{NIST} -- Cybersecurity Framework\\
           \url{https://www.nist.gov/cyberframework}
 \end{itemize}
@@ -379,6 +396,13 @@ TRITON prompted significant industry action:
 \begin{itemize}
     \item \textbf{IEC 61511} -- Functional Safety: Safety Instrumented Systems for the Process Industry
     \item \textbf{ISA/IEC 62443} -- Industrial Automation and Control Systems Security
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Andy Greenberg -- \textit{Sandworm} (Doubleday)
+    \item Andrew A. Bochman, Sarah Freeman -- \textit{Countering Cyber Sabotage: Introducing Consequence-\allowbreak Driven, Cyber-\allowbreak Informed Engineering (CCE)} (CRC Press)
+    \item Clint Bodungen et al. -- \textit{Hacking Exposed Industrial Control Systems} (McGraw-Hill)
 \end{itemize}
 
 \vfill

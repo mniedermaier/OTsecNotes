@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={Secure Remote Access for OT},
@@ -20,7 +29,7 @@
     {Secure Remote Access}
     {Implementing Safe Remote Connectivity to Industrial Systems}
     {OT Security Learning Series}
-    {Document 301 \quad|\quad January 2026}
+    {Document 301 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -36,7 +45,11 @@
 
 \section{Introduction}
 
-Remote access to OT environments is increasingly necessary for operations, maintenance, and vendor support. However, improperly implemented remote access has been the entry point for numerous high-profile attacks on industrial systems.
+\begin{infobox}
+Secure remote access enables operators, engineers, and vendors to reach industrial systems from outside the plant without exposing control networks directly. It combines a controlled entry point in the industrial DMZ, strong authentication, least-privilege authorization, and full session monitoring.
+\end{infobox}
+
+Remote access to OT environments is increasingly necessary for operations, maintenance, and vendor support. However, improperly implemented remote access has been the entry point for numerous high-profile attacks on industrial systems. Internet-exposed remote desktop services, unmanaged vendor modems, and remote-control tools installed directly on HMIs have repeatedly allowed attackers to interact with physical processes.
 
 \begin{dangerbox}
 Remote access was the attack vector in the Ukraine power grid attacks (2015/2016). Attackers used hijacked VPN credentials to access SCADA systems and open circuit breakers remotely.
@@ -78,7 +91,8 @@ Every remote access connection is a potential attack path. The convenience must 
 
 Remote access should terminate in the Industrial DMZ, never directly into OT:
 
-\begin{center}
+\begin{figure}[H]
+\centering
 \begin{tikzpicture}[scale=1.1, every node/.style={transform shape}]
     % External
     \node[rectangle, rounded corners, fill=gray!20, draw=gray, minimum width=2.5cm, minimum height=0.8cm] (ext) at (-4,0) {Remote User};
@@ -103,7 +117,29 @@ Remote access should terminate in the Industrial DMZ, never directly into OT:
     \node[font=\tiny, text=red] at (-1.8,-1.5) {FW};
     \node[font=\tiny, text=red] at (1.8,-1.5) {FW};
 \end{tikzpicture}
-\end{center}
+\caption{Remote access terminates in the DMZ and reaches OT only through a jump server}
+\end{figure}
+
+The outer firewall only permits connections to the remote access gateway. The inner firewall only permits connections from the jump server to explicitly authorized OT targets using the required protocols. No remote session ever creates a direct network path from the remote user's device into the control network.
+
+\subsection{Remote Access Approaches Compared}
+
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{p{3.6cm}p{2cm}p{7.4cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Approach} & \textcolor{white}{\bfseries Risk} & \textcolor{white}{\bfseries Notes} \\
+\midrule
+Remote desktop exposed to internet & \riskcritical & Routinely scanned and brute-forced; never acceptable \\
+Dial-up / cellular vendor modem & \riskhigh & Often undocumented and always on; bypasses all perimeter controls \\
+Remote-control tool on HMI & \riskhigh & Creates outbound tunnels from OT that are hard to monitor \\
+Direct VPN into OT network & \riskmedium & Encrypted, but the remote device becomes part of the OT network \\
+VPN + DMZ jump server + MFA & \risklow & Recommended baseline with brokering, recording, and approval \\
+\end{tabular}
+\caption{Common remote access approaches and their relative risk}
+\end{table}
 
 % ----------------------------------------------------------------------------
 %  COMPONENTS
@@ -163,6 +199,32 @@ MFA is essential for remote access. Password-only authentication is insufficient
     \item \textbf{Time-based access:} Restrict access to business hours or maintenance windows
     \item \textbf{Purpose-specific accounts:} Separate accounts for different functions
 \end{itemize}
+
+\subsection{Session Workflow}
+
+A controlled workflow ensures that every remote session is justified, approved, and traceable:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    stepbox/.style={rectangle, draw, thick, fill=otaccent!15, minimum width=2.2cm,
+                    minimum height=1.1cm, rounded corners=3pt, font=\small, align=center, text width=2cm},
+    arrow/.style={->, thick, >=stealth}
+]
+    \node[stepbox] (req) at (0,0) {Request\\\scriptsize ticket, reason};
+    \node[stepbox] (app) at (2.75,0) {Approve\\\scriptsize OT owner};
+    \node[stepbox] (auth) at (5.5,0) {Authenticate\\\scriptsize VPN + MFA};
+    \node[stepbox] (ses) at (8.25,0) {Session\\\scriptsize via jump, recorded};
+    \node[stepbox, fill=otsuccess!15] (end) at (11,0) {Revoke\\\scriptsize disable, review};
+    \draw[arrow] (req) -- (app);
+    \draw[arrow] (app) -- (auth);
+    \draw[arrow] (auth) -- (ses);
+    \draw[arrow] (ses) -- (end);
+\end{tikzpicture}
+\caption{Lifecycle of an approved remote access session}
+\end{figure}
+
+On-site personnel should be informed before a remote session that can change the process starts, and should be able to terminate it immediately. For write access to controllers, many organizations require an operator to explicitly enable the session locally.
 
 \subsection{Vendor Access Management}
 
@@ -248,6 +310,23 @@ MFA is essential for remote access. Password-only authentication is insufficient
 \end{successbox}
 
 % ----------------------------------------------------------------------------
+%  SUMMARY
+% ----------------------------------------------------------------------------
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{High-risk entry point:} Remote access has been the initial vector in major OT incidents; treat every connection as a potential attack path
+    \item \textbf{Terminate in the DMZ:} Remote sessions must never connect directly into OT; use a gateway and jump server in the industrial DMZ
+    \item \textbf{Strong authentication:} Enforce MFA and individual accounts; never share credentials
+    \item \textbf{Least privilege:} Limit each user and vendor to specific systems, protocols, and time windows
+    \item \textbf{Approve and record:} Use a request-and-approval workflow and record all sessions for audit
+    \item \textbf{Eliminate shadow access:} Find and remove unmanaged modems, exposed remote desktops, and remote-control tools
+\end{itemize}
+\end{definitionbox}
+
+% ----------------------------------------------------------------------------
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
@@ -267,6 +346,12 @@ MFA is essential for remote access. Password-only authentication is insufficient
           \url{https://www.cisa.gov/resources-tools/resources}
     \item \textbf{SANS ICS} -- Securing Remote Access\\
           \url{https://www.sans.org/blog/}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Pascal Ackerman -- \textit{Industrial Cybersecurity}, 2nd ed. (Packt)
+    \item Clint Bodungen, Bryan Singer, Aaron Shbeeb, Kyle Wilhoit, Stephen Hilt -- \textit{Hacking Exposed Industrial Control Systems} (McGraw-Hill)
 \end{itemize}
 
 \vfill

@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={OT Network Segmentation},
@@ -20,7 +29,7 @@
     {OT Network Segmentation}
     {Implementing Defense in Depth for Industrial Networks}
     {OT Security Learning Series}
-    {Document 300 \quad|\quad January 2026}
+    {Document 300 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -36,11 +45,13 @@
 
 \section{Introduction}
 
-Network segmentation is the practice of dividing a network into smaller, isolated segments to limit the spread of attacks and control traffic flow. In OT environments, proper segmentation is one of the most effective security controls available.
-
 \begin{infobox}
-Network segmentation is consistently identified as a critical missing control in post-incident analyses. Flat networks allow attackers to move laterally from initial compromise directly to critical control systems.
+Network segmentation is the practice of dividing a network into smaller, isolated segments to limit the spread of attacks and control traffic flow. It is consistently identified as a critical missing control in post-incident analyses: flat networks allow attackers to move laterally from an initial compromise directly to critical control systems.
 \end{infobox}
+
+In OT environments, proper segmentation is one of the most effective security controls available. Unlike many IT controls, it does not require agents on fragile controllers or changes to proprietary software. It works at the network level, which makes it suitable for legacy systems that cannot be patched or hardened.
+
+Many industrial networks grew organically over decades. Devices were added wherever a free switch port existed, and IT and OT were often connected for convenience. The result is frequently a ``flat'' network in which an infected office laptop can reach a PLC. Segmentation restores structure by grouping assets according to function and criticality and by enforcing explicit rules for every path between groups.
 
 \subsection{Why Segmentation Matters}
 
@@ -61,7 +72,8 @@ Network segmentation is consistently identified as a critical missing control in
 
 The Purdue Model provides the conceptual framework; segmentation is the implementation:
 
-\begin{center}
+\begin{figure}[H]
+\centering
 \begin{tikzpicture}[scale=0.8, every node/.style={transform shape}]
     % Zones
     \node[rectangle, rounded corners, minimum width=8cm, minimum height=1cm, fill=zone4!30, draw=zone4] at (0,3) {Enterprise Zone (Levels 4-5)};
@@ -76,7 +88,10 @@ The Purdue Model provides the conceptual framework; segmentation is the implemen
     \node[font=\tiny, text=red] at (5,2.4) {FW};
     \node[font=\tiny, text=red] at (5,1.2) {FW};
 \end{tikzpicture}
-\end{center}
+\caption{Purdue-based segmentation with firewalls around the industrial DMZ}
+\end{figure}
+
+Additional enforcement points between Level 3 and Levels 1--2, and between individual production cells, further reduce the blast radius. A compromise of one line should not affect the next.
 
 \subsection{Zone and Conduit Model (IEC 62443)}
 
@@ -87,6 +102,64 @@ The Purdue Model provides the conceptual framework; segmentation is the implemen
     \item \textbf{Security Level:} Target security capability for each zone (SL 1-4)
 \end{itemize}
 \end{conceptbox}
+
+Zones are defined by risk and function rather than by physical location alone. A safety instrumented system, for example, should form its own zone even when it sits in the same cabinet as the basic process control system. Every communication path between zones must be a documented conduit with defined security controls.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    zonebox/.style={rectangle, draw, thick, rounded corners=4pt, minimum width=3.2cm,
+                    minimum height=1.4cm, align=center, font=\small},
+    conduit/.style={<->, very thick, otaccent},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1pt}
+]
+    \node[zonebox, fill=zone3!20, draw=zone3] (ops) at (0,2.4) {Operations Zone\\\scriptsize SL-T 2};
+    \node[zonebox, fill=zone2!20, draw=zone2] (cellA) at (-4.2,0) {Cell A Zone\\\scriptsize SL-T 2};
+    \node[zonebox, fill=zone2!20, draw=zone2] (cellB) at (0,0) {Cell B Zone\\\scriptsize SL-T 2};
+    \node[zonebox, fill=otdanger!15, draw=otdanger] (sis) at (4.2,0) {Safety Zone\\\scriptsize SL-T 3};
+    \draw[conduit] (ops) -- node[lbl] {Conduit 1} (cellA);
+    \draw[conduit] (ops) -- node[lbl] {Conduit 2} (cellB);
+    \draw[conduit] (ops) -- node[lbl] {Conduit 3} (sis);
+    \draw[thick, otdanger, dashed] (cellA.south) to[bend right=25] node[below, font=\scriptsize, text=otdanger] {no direct path between cells} (cellB.south);
+\end{tikzpicture}
+\caption{Zones with target security levels connected only through defined conduits}
+\end{figure}
+
+\subsection{Micro-Segmentation}
+
+Micro-segmentation applies the same idea at a finer granularity: individual cells, skids, or even single devices are isolated, and only the specific flows they need are permitted. In OT this is typically achieved with cell-level firewalls, switch ACLs, or private VLANs rather than host-based agents. It is most valuable where a small number of high-value assets (such as safety controllers or engineering workstations) must be shielded from the rest of the control network.
+
+% ----------------------------------------------------------------------------
+%  PLANNING
+% ----------------------------------------------------------------------------
+
+\section{Segmentation Planning Process}
+
+Segmentation projects fail most often because traffic flows were not understood before rules were enforced. A structured process avoids production outages:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    stepbox/.style={rectangle, draw, thick, fill=otaccent!15, minimum width=11cm,
+                    minimum height=0.7cm, rounded corners=3pt, font=\small, align=left, text width=10.6cm},
+    num/.style={circle, fill=otprimary, text=white, font=\small\bfseries, minimum size=0.6cm}
+]
+    \foreach \i/\t in {1/{Inventory assets and document existing communication flows},
+                       2/{Group assets into zones by function and criticality},
+                       3/{Define conduits and required protocols between zones},
+                       4/{Deploy enforcement points in monitor-only mode},
+                       5/{Validate observed traffic against the intended policy},
+                       6/{Enforce default-deny rules and maintain them continuously}} {
+        \node[num] at (0,-\i*0.95) {\i};
+        \node[stepbox, anchor=west] at (0.6,-\i*0.95) {\t};
+    }
+\end{tikzpicture}
+\caption{Phased approach to segmenting an existing OT network}
+\end{figure}
+
+\begin{tipbox}
+Passive network monitoring over several weeks, covering normal operation, maintenance, and batch changes, reveals rarely used but essential flows (for example, monthly report transfers or vendor diagnostics) before they are accidentally blocked.
+\end{tipbox}
 
 % ----------------------------------------------------------------------------
 %  IMPLEMENTATION
@@ -249,6 +322,23 @@ Deny & Any & Any & Any & Any & Default deny \\
 \end{itemize}
 
 % ----------------------------------------------------------------------------
+%  SUMMARY
+% ----------------------------------------------------------------------------
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Most effective control:} Segmentation limits lateral movement and contains compromises without touching fragile OT devices
+    \item \textbf{Zones and conduits:} Group assets by function and risk; every inter-zone path must be a documented, controlled conduit
+    \item \textbf{Industrial DMZ:} No direct connections between enterprise and control networks; all traffic is brokered in the DMZ
+    \item \textbf{Firewalls, not just VLANs:} VLANs separate traffic but do not filter it; enforce default-deny rules at zone boundaries
+    \item \textbf{Plan before enforcing:} Discover real traffic flows first, then enforce in phases to avoid production outages
+    \item \textbf{Maintain continuously:} Review rules, validate with testing, and keep zone assignments aligned with the asset inventory
+\end{itemize}
+\end{definitionbox}
+
+% ----------------------------------------------------------------------------
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
@@ -266,6 +356,14 @@ Deny & Any & Any & Any & Any & Default deny \\
 \begin{itemize}
     \item \textbf{CISA} -- Network Segmentation Fact Sheet\\
           \url{https://www.cisa.gov/resources-tools/resources}
+    \item \textbf{CISA} -- Industrial Control Systems\\
+          \url{https://www.cisa.gov/topics/industrial-control-systems}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
+    \item Pascal Ackerman -- \textit{Industrial Cybersecurity}, 2nd ed. (Packt)
 \end{itemize}
 
 \vfill
