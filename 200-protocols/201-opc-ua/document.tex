@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={OPC UA},
@@ -20,7 +29,7 @@
     {OPC UA}
     {Understanding OPC Unified Architecture}
     {OT Security Learning Series}
-    {Document 201 \quad|\quad January 2026}
+    {Document 201 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -99,10 +108,42 @@ OPC UA uses a rich, object-oriented information model:
 \rowcolor{primary}
 \textcolor{white}{\bfseries Pattern} & \textcolor{white}{\bfseries Description} \\
 \midrule
-Client-Server & Traditional request-response model \\
-Publish-Subscribe & Event-driven data distribution (OPC UA PubSub) \\
+Client-Server & Traditional request-response model over a stateful SecureChannel and Session \\
+Publish-Subscribe & Event-driven data distribution (OPC UA PubSub) via UDP multicast or brokers (MQTT, AMQP) \\
 \end{tabular}
 \end{center}
+
+In the client-server pattern, a client first opens a \textbf{SecureChannel} (which authenticates the two \emph{applications} using their certificates and negotiates keys) and then creates and activates a \textbf{Session} (which authenticates the \emph{user}). PubSub decouples publishers from subscribers: there is no session, so message security relies on group keys distributed by a Security Key Service (SKS).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={rectangle, draw, thick, rounded corners=3pt, minimum width=2.6cm,
+                minimum height=1cm, align=center, font=\small},
+    arrow/.style={->, thick, >=stealth}
+]
+% Client-server
+\node[font=\small\bfseries, text=otprimary] at (2.2,2.1) {Client-Server};
+\node[box, fill=otprimary!15] (cl) at (0,0.6) {\textbf{Client}\\HMI / MES};
+\node[box, fill=otaccent!15] (sv) at (4.4,0.6) {\textbf{Server}\\PLC / Gateway};
+\draw[arrow, <->, otprimary] (cl.east) -- (sv.west);
+\node[font=\scriptsize, text=otprimary, align=center] at (2.2,1.45) {SecureChannel + Session};
+\node[font=\scriptsize, text=darkgray] at (2.2,-0.25) {opc.tcp, port 4840};
+% PubSub
+\node[font=\small\bfseries, text=otprimary] at (10.2,2.1) {Publish-Subscribe};
+\node[box, fill=otaccent!15] (pub) at (7.6,0.6) {\textbf{Publisher}};
+\node[box, fill=otwarning!20, minimum width=2.2cm] (brk) at (10.4,0.6) {UDP multicast\\or broker};
+\node[box, fill=otprimary!15, minimum width=2.2cm] (sub1) at (13.0,1.3) {Subscriber};
+\node[box, fill=otprimary!15, minimum width=2.2cm] (sub2) at (13.0,-0.1) {Subscriber};
+\draw[arrow, otaccent] (pub) -- (brk);
+\draw[arrow, otaccent] (brk.east) -- (sub1.west);
+\draw[arrow, otaccent] (brk.east) -- (sub2.west);
+\node[box, fill=otsuccess!15, minimum width=3cm] (sks) at (10.4,-1.4) {Security Key Service};
+\draw[arrow, dashed, otsuccess] (sks.west) -| node[pos=0.75, left, font=\scriptsize] {group keys} (pub.south);
+\draw[arrow, dashed, otsuccess] (sks.east) -| (sub2.south);
+\end{tikzpicture}
+\caption{OPC UA communication patterns: session-based client-server and decoupled PubSub}
+\end{figure}
 
 % ----------------------------------------------------------------------------
 %  SECURITY FEATURES
@@ -140,6 +181,41 @@ SignAndEncrypt & Yes & Yes & Full security (recommended) \\
 \end{tabular}
 \end{center}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    mode/.style={rectangle, draw, thick, rounded corners=3pt, minimum width=3.6cm,
+                 minimum height=1.2cm, align=center, font=\small},
+    prot/.style={font=\scriptsize, align=center}
+]
+\node[mode, fill=otdanger!15, draw=otdanger] (none) at (0,0) {\textbf{None}};
+\node[mode, fill=otwarning!20, draw=otwarning] (sign) at (4.6,0) {\textbf{Sign}};
+\node[mode, fill=otsuccess!15, draw=otsuccess] (enc) at (9.2,0) {\textbf{SignAndEncrypt}};
+\node[prot, below=4pt of none] {\textcolor{otdanger}{\faIcon{times}} Integrity\\\textcolor{otdanger}{\faIcon{times}} Confidentiality\\\textcolor{otdanger}{\faIcon{times}} App authentication};
+\node[prot, below=4pt of sign] {\textcolor{otsuccess}{\faIcon{check}} Integrity\\\textcolor{otdanger}{\faIcon{times}} Confidentiality\\\textcolor{otsuccess}{\faIcon{check}} App authentication};
+\node[prot, below=4pt of enc] {\textcolor{otsuccess}{\faIcon{check}} Integrity\\\textcolor{otsuccess}{\faIcon{check}} Confidentiality\\\textcolor{otsuccess}{\faIcon{check}} App authentication};
+\draw[->, very thick, >=stealth, otprimary] (-1.8,1.0) -- node[above, font=\small] {increasing protection} (11.0,1.0);
+\end{tikzpicture}
+\caption{OPC UA message security modes and the properties they provide}
+\end{figure}
+
+The security mode is combined with a \textbf{security policy} that defines the algorithms used:
+
+\begin{center}
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{p{4.7cm}p{2.5cm}p{5.8cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Security Policy} & \textcolor{white}{\bfseries Status} & \textcolor{white}{\bfseries Notes} \\
+\midrule
+Basic128Rsa15 & Deprecated & SHA-1, RSA PKCS\#1 v1.5 -- disable \\
+Basic256 & Deprecated & SHA-1 signatures -- disable \\
+Basic256Sha256 & Acceptable & Widely supported baseline \\
+Aes128\_Sha256\_RsaOaep & Recommended & Modern replacement for Basic256Sha256 \\
+Aes256\_Sha256\_RsaPss & Recommended & Strongest RSA-based policy \\
+\end{tabular}
+\end{center}
+
 \begin{dangerbox}
 Security Mode ``None'' disables all security. Unfortunately, many deployments use this mode for convenience, negating OPC UA's security advantages.
 \end{dangerbox}
@@ -165,6 +241,8 @@ OPC UA relies heavily on X.509 certificates:
     \item Certificate validation includes expiry, revocation, hostname
 \end{itemize}
 \end{conceptbox}
+
+In larger installations, manually copying certificates into each application's trust list does not scale. OPC UA Part 12 defines a \textbf{Global Discovery Server (GDS)} that can act as a central certificate manager: it issues CA-signed application certificates, pushes trust lists and revocation lists, and renews certificates before they expire. Without such a process, operators tend to click ``trust'' on every unknown certificate, which defeats application authentication entirely.
 
 % ----------------------------------------------------------------------------
 %  SECURITY CONCERNS
@@ -209,6 +287,10 @@ The OPC UA specification is complex. Implementation vulnerabilities are common. 
     \item \textbf{Information disclosure:} Access sensitive process data
 \end{enumerate}
 
+\begin{warningbox}
+\textbf{Downgrade risk:} A server advertises all of its endpoints through the GetEndpoints service. If an endpoint with security mode None or a deprecated policy remains enabled ``for compatibility'', an attacker simply chooses it. Securing OPC UA means removing weak endpoints, not just adding strong ones.
+\end{warningbox}
+
 % ----------------------------------------------------------------------------
 %  BEST PRACTICES
 % ----------------------------------------------------------------------------
@@ -245,36 +327,58 @@ The OPC UA specification is complex. Implementation vulnerabilities are common. 
 \end{itemize}
 
 % ----------------------------------------------------------------------------
+%  SUMMARY
+% ----------------------------------------------------------------------------
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Modern by design:} OPC UA is platform independent, uses a single port (4840), and replaces DCOM-based OPC Classic
+    \item \textbf{Two patterns:} Client-server uses SecureChannel and Session; PubSub relies on group keys from a Security Key Service
+    \item \textbf{Security is optional:} Built-in signing, encryption, and authentication only help if SignAndEncrypt is enforced and mode None is removed
+    \item \textbf{Policies matter:} Disable deprecated policies (Basic128Rsa15, Basic256) and prefer Aes128\_Sha256\_RsaOaep or stronger
+    \item \textbf{Certificates are the foundation:} Application identity depends on disciplined trust-list and PKI management, ideally centralized via GDS
+    \item \textbf{Implementations have bugs:} Complex stacks produce vulnerabilities -- patch, inventory endpoints, and monitor advisories
+    \item \textbf{Defense in depth:} Combine OPC UA security with segmentation, firewalls, and monitoring
+\end{itemize}
+\end{definitionbox}
+
+% ----------------------------------------------------------------------------
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
 \section{Further Reading}
 
-\subsection*{Specifications}
+\subsection*{Standards and Guidelines}
 \begin{itemize}
-    \item \textbf{OPC Foundation} -- OPC UA Specifications\\
+    \item \textbf{OPC Foundation} -- OPC UA Specifications (IEC 62541)\\
           \url{https://opcfoundation.org/developer-tools/specifications-unified-architecture}
-    \item \textbf{OPC UA Security Analysis} -- BSI (German Federal Office)\\
-          \url{https://www.bsi.bund.de/EN/}
-\end{itemize}
-
-\subsection*{Standards}
-\begin{itemize}
-    \item \textbf{IEC 62541} -- OPC Unified Architecture (international standard)
-    \item \textbf{IEC 62443} -- Industrial Automation Security\\
+    \item \textbf{ISA/IEC 62443} -- Industrial Automation and Control Systems Security\\
           \url{https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards}
+    \item \textbf{NIST SP 800-82 Rev. 3} -- Guide to Operational Technology (OT) Security\\
+          \url{https://csrc.nist.gov/pubs/sp/800/82/r3/final}
 \end{itemize}
 
 \subsection*{Resources}
 \begin{itemize}
+    \item \textbf{OPC Foundation} -- Security Bulletins\\
+          \url{https://opcfoundation.org/security/}
+    \item \textbf{BSI} -- German Federal Office for Information Security (OPC UA security analysis)\\
+          \url{https://www.bsi.bund.de/EN/}
     \item \textbf{CISA} -- ICS Advisories\\
           \url{https://www.cisa.gov/news-events/ics-advisories}
 \end{itemize}
 
+\subsection*{Books}
+\begin{itemize}
+    \item Wolfgang Mahnke, Stefan-Helmut Leitner, Matthias Damm -- \textit{OPC Unified Architecture} (Springer)
+    \item Pascal Ackerman -- \textit{Industrial Cybersecurity}, 2nd ed. (Packt)
+\end{itemize}
+
 \vfill
 \begin{center}
-\textcolor{mediumgray}{\rule{0.5\textwidth}{0.5pt}}\\[1em]
-\textcolor{mediumgray}{\small Part of the OT Security Learning Series}
+\textit{Part of the OT Security Learning Series}
 \end{center}
 
 \end{document}

@@ -361,6 +361,7 @@ The best defense against ransomware is preventing initial access. Focus on the m
 
 \begin{figure}[H]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
     phase/.style={rectangle, draw, thick, rounded corners=5pt, minimum width=2.5cm, minimum height=1.5cm, align=center, font=\small, fill=#1},
     arrow/.style={->, thick, >=stealth, otprimary}
@@ -385,7 +386,8 @@ The best defense against ransomware is preventing initial access. Focus on the m
 \node[font=\scriptsize, align=center, text width=2.3cm] at (10.5,-1.5) {Restore backups\\Rebuild systems\\Verify integrity};
 \node[font=\scriptsize, align=center, text width=2.3cm] at (14,-1.5) {Root cause\\Improve defenses\\Update plans};
 
-\end{tikzpicture}
+\end{tikzpicture}%
+}
 \caption{OT ransomware incident response phases}
 \end{figure}
 
@@ -459,6 +461,12 @@ Recent regulations have increased reporting requirements for ransomware attacks 
     \item Dragos -- \textit{Year in Review: ICS/OT Cybersecurity}
     \item Mandiant -- \textit{M-Trends Annual Threat Report}
     \item IBM -- \textit{X-Force Threat Intelligence Index}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Pascal Ackerman -- \textit{Industrial Cybersecurity}, 2nd ed. (Packt)
+    \item Jason Luttgens, Matthew Pepe, Kevin Mandia -- \textit{Incident Response \& Computer Forensics}, 3rd ed. (McGraw-Hill)
 \end{itemize}
 
 \vfill

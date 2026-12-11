@@ -29,7 +29,7 @@
     {Industroyer / CrashOverride}
     {Analysis of Grid-Targeting Malware}
     {OT Security Learning Series}
-    {Document 413 \quad|\quad January 2026}
+    {Document 413 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -387,6 +387,23 @@ Key detection opportunities:
 \end{enumerate}
 
 % ----------------------------------------------------------------------------
+%  SUMMARY
+% ----------------------------------------------------------------------------
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Purpose-built grid malware:} Industroyer was the first known malware designed specifically to attack electric grid equipment
+    \item \textbf{Native protocols weaponized:} Modular payloads spoke IEC 60870-5-101, IEC 60870-5-104, IEC 61850, and OPC DA to operate breakers directly
+    \item \textbf{Automation and scale:} Pre-configured attacks run faster than operators can respond and can be reused against other utilities
+    \item \textbf{Hampered recovery:} A wiper and a protection-relay denial-of-service component aimed to delay restoration and undermine protection
+    \item \textbf{Legacy evolved:} The 2022 Industroyer2 variant shows the capability was maintained and redeployed
+    \item \textbf{Defense priorities:} Monitor ICS protocol traffic for unexpected commands, segment substations, and maintain manual restoration capability
+\end{itemize}
+\end{definitionbox}
+
+% ----------------------------------------------------------------------------
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
@@ -402,13 +419,14 @@ Key detection opportunities:
 
 \subsection*{Government Resources}
 \begin{itemize}
-    \item \textbf{CISA} -- ICS-CERT Alerts\\
-          \url{https://www.cisa.gov/news-events/ics-alerts}
+    \item \textbf{CISA} -- CrashOverride Malware alert (TA17-163A)\\
+          \url{https://www.cisa.gov/news-events/alerts/2017/06/12/crashoverride-malware}
 \end{itemize}
 
 \subsection*{Books}
 \begin{itemize}
     \item Andy Greenberg -- \textit{Sandworm} (Doubleday)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
 \end{itemize}
 
 \vfill

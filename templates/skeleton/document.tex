@@ -1,0 +1,74 @@
+% ============================================================================
+%  @NAME@ - OT Security Learning Resource
+% ============================================================================
+
+\documentclass[11pt,a4paper]{article}
+\usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
+
+\begin{document}
+
+\maketitlepage
+    {Your Title Here}
+    {Subtitle description}
+    {OT Security Learning Series}
+    {Document @NUM@ \quad|\quad @DATE@}
+    {Matthias Niedermaier}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Your introduction here.
+
+\begin{infobox}
+What this document covers and why it matters for OT security.
+\end{infobox}
+
+\section{Main Topic}
+
+Your content here (figures, tables, boxes).
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Point 1:} Description
+    \item \textbf{Point 2:} Description
+\end{itemize}
+\end{definitionbox}
+
+\section{Further Reading}
+
+\subsection*{Standards and Guidelines}
+\begin{itemize}
+    \item \textbf{Standard Name} -- Description\\
+          \url{https://www.example.org/}
+\end{itemize}
+
+\subsection*{Resources}
+\begin{itemize}
+    \item \textbf{Resource Name} -- Description\\
+          \url{https://www.example.org/}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Author -- \textit{Book Title} (Publisher)
+\end{itemize}
+
+\vfill
+\begin{center}
+\textit{Part of the OT Security Learning Series}
+\end{center}
+
+\end{document}

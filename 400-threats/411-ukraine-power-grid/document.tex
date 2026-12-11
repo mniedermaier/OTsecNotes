@@ -29,7 +29,7 @@
     {Ukraine Power Grid Attacks}
     {Analysis of the 2015 and 2016 Cyber Attacks on Ukrainian Power Distribution}
     {OT Security Learning Series}
-    {Document 411 \quad|\quad January 2026}
+    {Document 411 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -46,6 +46,10 @@
 \section{Introduction}
 
 The cyber attacks on Ukraine's power grid in December 2015 and December 2016 represent landmark events in the history of OT security. These attacks demonstrated that adversaries could successfully compromise power distribution systems and cause widespread outages affecting civilian populations.
+
+\begin{infobox}
+This document examines the 2015 and 2016 attacks on Ukraine's power grid: how attackers gained access, how they operated breakers and disrupted recovery, how the 2016 Industroyer attack automated these steps, and the lessons for utilities and other critical infrastructure operators.
+\end{infobox}
 
 \begin{dangerbox}
 The 2015 Ukraine attack was the first publicly confirmed cyber attack to cause a power outage. It proved that nation-state actors could and would target civilian critical infrastructure.
@@ -373,6 +377,23 @@ The Ukraine attacks prompted significant changes:
 \end{itemize}
 
 % ----------------------------------------------------------------------------
+%  SUMMARY
+% ----------------------------------------------------------------------------
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{First grid outage by cyber attack:} The December 2015 attack cut power to about 225,000 customers and was the first publicly confirmed cyber-induced blackout
+    \item \textbf{IT as the entry point:} Spear-phishing and stolen VPN credentials gave attackers a path from corporate IT into the control environment
+    \item \textbf{Hands-on vs. automated:} 2015 relied on operators' own HMIs under remote control; 2016 used Industroyer to automate attacks via ICS protocols
+    \item \textbf{Recovery hampered:} Wiped systems and corrupted serial-to-Ethernet firmware forced manual restoration at substations
+    \item \textbf{Manual operations matter:} The ability to operate breakers manually limited outage duration in both attacks
+    \item \textbf{Defense priorities:} MFA for remote access, IT/OT segmentation, OT network monitoring, and OT-specific incident response exercises
+\end{itemize}
+\end{definitionbox}
+
+% ----------------------------------------------------------------------------
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
@@ -390,10 +411,16 @@ The Ukraine attacks prompted significant changes:
 
 \subsection*{Government Resources}
 \begin{itemize}
-    \item \textbf{CISA} -- ICS Alert: Cyber-Attack Against Ukrainian Critical Infrastructure\\
-          \url{https://www.cisa.gov/news-events/ics-alerts}
+    \item \textbf{CISA} -- ICS Alert IR-ALERT-H-16-056-01: Cyber-Attack Against Ukrainian Critical Infrastructure\\
+          \url{https://www.cisa.gov/news-events/ics-alerts/ir-alert-h-16-056-01}
     \item \textbf{US-CERT} -- Alert TA17-163A: CrashOverride Malware\\
-          \url{https://www.cisa.gov/news-events/alerts}
+          \url{https://www.cisa.gov/news-events/alerts/2017/06/12/crashoverride-malware}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Andy Greenberg -- \textit{Sandworm} (Doubleday)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
 \end{itemize}
 
 \vfill

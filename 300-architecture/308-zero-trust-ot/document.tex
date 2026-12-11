@@ -194,6 +194,7 @@ For OT environments, implement Zero Trust progressively from outside in:
 
 \begin{figure}[H]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
     phase/.style={rectangle, draw=otaccent, thick, fill=otaccent!10,
                   rounded corners=5pt, minimum width=3cm, minimum height=1.5cm,
@@ -208,7 +209,8 @@ For OT environments, implement Zero Trust progressively from outside in:
     \draw[arrow] (p1) -- (p2);
     \draw[arrow] (p2) -- (p3);
     \draw[arrow] (p3) -- (p4);
-\end{tikzpicture}
+\end{tikzpicture}%
+}
 \caption{Phased Zero Trust implementation for OT}
 \end{figure}
 
@@ -374,8 +376,8 @@ Most OT environments should target the ``Defined'' level as a realistic goal. Fu
 
 \subsection*{Books}
 \begin{itemize}
-    \item Kindervag -- \textit{Build a Zero Trust Network} (O'Reilly)
-    \item Knapp \& Langill -- \textit{Industrial Network Security} (Syngress)
+    \item Evan Gilman, Doug Barth -- \textit{Zero Trust Networks} (O'Reilly)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
 \end{itemize}
 
 \vfill

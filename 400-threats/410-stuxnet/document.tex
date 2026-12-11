@@ -29,7 +29,7 @@
     {Stuxnet}
     {The First Cyber Weapon Targeting Industrial Control Systems}
     {OT Security Learning Series}
-    {Document 410 \quad|\quad January 2026}
+    {Document 410 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -46,6 +46,10 @@
 \section{Introduction}
 
 Stuxnet, discovered in 2010, is widely considered the first true cyber weapon---malware specifically designed to cause physical damage to industrial equipment. It targeted Iran's nuclear enrichment facility at Natanz, destroying centrifuges while hiding its activities from operators.
+
+\begin{infobox}
+This document analyzes Stuxnet: how it spread into an air-gapped facility, how it manipulated PLCs while deceiving operators, its timeline and physical impact, and the lessons it holds for defending industrial control systems today.
+\end{infobox}
 
 \begin{dangerbox}
 Stuxnet demonstrated that cyber attacks can cause physical destruction of industrial equipment. It fundamentally changed the threat landscape for critical infrastructure worldwide.
@@ -289,6 +293,23 @@ Stuxnet could have been detected through:
     \item Monitoring centrifuge performance deviations
     \item Network traffic analysis for C2 communications
 \end{itemize}
+
+% ----------------------------------------------------------------------------
+%  SUMMARY
+% ----------------------------------------------------------------------------
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{First cyber weapon:} Stuxnet was the first publicly known malware designed to cause physical destruction of industrial equipment
+    \item \textbf{Air gaps are not absolute:} USB drives, contractor laptops, and project files carried the malware into an isolated network
+    \item \textbf{PLC-level attack:} Modified PLC logic changed centrifuge speeds while replayed values kept operator displays normal
+    \item \textbf{Deceived operators:} Operators cannot rely on HMI data alone; independent process measurements help detect manipulation
+    \item \textbf{Highly targeted:} The payload activated only on a specific plant configuration, showing deep knowledge of the target process
+    \item \textbf{Defense priorities:} Control removable media, monitor PLC logic integrity, segment networks, and harden engineering workstations
+\end{itemize}
+\end{definitionbox}
 
 % ----------------------------------------------------------------------------
 %  FURTHER READING

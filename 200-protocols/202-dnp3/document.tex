@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={DNP3 Protocol},
@@ -20,7 +29,7 @@
     {DNP3 Protocol}
     {Distributed Network Protocol for Critical Infrastructure}
     {OT Security Learning Series}
-    {Document 202 \quad|\quad January 2026}
+    {Document 202 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -48,7 +57,7 @@ DNP3 is the dominant SCADA protocol in North American utilities and is widely us
     \item \textbf{Critical infrastructure:} Powers electric grids, water systems, pipelines
     \item \textbf{Reliability focus:} Designed for noisy, unreliable communication links
     \item \textbf{Feature-rich:} Supports time synchronization, file transfer, secure authentication
-    \item \textbf{Attack target:} Used in nation-state attacks (Ukraine 2015/2016)
+    \item \textbf{Attack target:} Grid control protocols are a proven target of nation-state actors
 \end{itemize}
 
 % ----------------------------------------------------------------------------
@@ -85,6 +94,30 @@ Physical Layer & Serial (RS-232/485) or TCP/IP (port 20000) \\
     \item \textbf{Unsolicited responses:} Outstations can send data without polling
 \end{itemize}
 \end{conceptbox}
+
+Unlike simple polling protocols, DNP3 is report-by-exception: outstations buffer time-stamped events (status changes, analog deadband crossings) and deliver them either when the master polls for event classes or spontaneously as unsolicited responses. Periodic \emph{integrity polls} (Class 0) retrieve all static values to resynchronize the master's database. Controls typically use \emph{Select-Before-Operate} (SBO), a two-step sequence that protects against accidental operation -- but not against a deliberate attacker who can send both messages.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={rectangle, draw, thick, rounded corners=3pt, minimum width=3cm,
+                minimum height=1cm, align=center, font=\small},
+    arrow/.style={->, thick, >=stealth}
+]
+\node[box, fill=otprimary!15, minimum height=1.6cm] (m) at (0,0) {\textbf{Master}\\SCADA / EMS\\control center};
+\node[box, fill=otwarning!20] (wan) at (5,0) {WAN\\(serial radio, IP)};
+\node[box, fill=otaccent!15] (o1) at (10,1.4) {\textbf{Outstation}\\Substation RTU};
+\node[box, fill=otaccent!15] (o2) at (10,0) {\textbf{Outstation}\\Pump station IED};
+\node[box, fill=otaccent!15] (o3) at (10,-1.4) {\textbf{Outstation}\\Data concentrator};
+\draw[arrow, <->, otprimary] (m) -- node[above, font=\scriptsize] {TCP 20000} (wan);
+\draw[arrow, <->, otprimary] (wan.east) -- (o1.west);
+\draw[arrow, <->, otprimary] (wan.east) -- (o2.west);
+\draw[arrow, <->, otprimary] (wan.east) -- (o3.west);
+\node[font=\scriptsize, align=left, anchor=north west, text=otprimary] at (-1.5,-1.2) {$\rightarrow$ Read (class polls), Select/Operate,\\\phantom{$\rightarrow$} Direct Operate, Time sync};
+\node[font=\scriptsize, align=left, anchor=north west, text=otsuccess!70!black] at (-1.5,-2.0) {$\leftarrow$ Responses, unsolicited event reports};
+\end{tikzpicture}
+\caption{DNP3 master/outstation architecture across a utility wide-area network}
+\end{figure}
 
 \subsection{Data Objects}
 
@@ -155,15 +188,15 @@ Function codes 0x02 (Write), 0x05 (Direct Operate), 0x0D, and 0x0E (Restart) can
 \end{itemize}
 \end{dangerbox}
 
-\subsection{Real-World Attacks}
+\subsection{Real-World Relevance}
 
-DNP3 was exploited in the 2015 and 2016 Ukraine power grid attacks:
+The 2015 and 2016 Ukraine power grid attacks demonstrated what an adversary with access to utility SCADA networks can do:
 
 \begin{itemize}
-    \item Attackers sent unauthorized control commands via DNP3
-    \item Direct Operate commands opened circuit breakers
-    \item Firmware was corrupted to disable protective relays
-    \item Over 230,000 customers lost power
+    \item In 2015, attackers used compromised operator workstations to open breakers remotely, cutting power to roughly 225,000 customers
+    \item Firmware of serial-to-Ethernet gateways at substations was overwritten, blocking remote recovery
+    \item In 2016, purpose-built malware spoke grid control protocols directly (IEC 60870-5-101/104, IEC 61850) to operate breakers
+    \item DNP3 shares the same weaknesses as these protocols; unauthenticated control commands would be equally accepted
 \end{itemize}
 
 \subsection{Common Attack Vectors}
@@ -196,6 +229,34 @@ IEEE 1815 introduced Secure Authentication (SA) to address DNP3 security gaps.
 \end{itemize}
 \end{successbox}
 
+\subsection{Challenge-Response Operation}
+
+Secure Authentication protects the \emph{integrity and origin} of critical messages; it does not encrypt them. When an outstation receives a critical request, such as an Operate, Direct Operate, Write, or Restart, it withholds execution and issues a challenge. Only if the master proves possession of the shared session key is the command executed.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    actor/.style={rectangle, draw, thick, rounded corners=3pt, minimum width=3cm,
+                  minimum height=0.8cm, align=center, font=\small\bfseries},
+    msg/.style={->, thick, >=stealth},
+    lbl/.style={font=\small, fill=white, inner sep=1pt}
+]
+\node[actor, fill=otprimary!15] (m) at (0,0) {Master};
+\node[actor, fill=otaccent!15] (o) at (9,0) {Outstation};
+\draw[thick, dashed, mediumgray] (m.south) -- (0,-6.0);
+\draw[thick, dashed, mediumgray] (o.south) -- (9,-6.0);
+\draw[msg, otprimary] (0,-1.0) -- node[lbl, above] {1. Critical request (e.g., Direct Operate)} (9,-1.0);
+\draw[msg, otwarning] (9,-2.1) -- node[lbl, above] {2. Challenge (random nonce, sequence number)} (0,-2.1);
+\draw[msg, otprimary] (0,-3.2) -- node[lbl, above] {3. Reply: HMAC(session key, challenge + request)} (9,-3.2);
+\node[font=\small, anchor=west, text=otsuccess!70!black] at (9.15,-3.9) {4. Verify HMAC};
+\draw[msg, otsuccess] (9,-4.9) -- node[lbl, above] {5. Execute and respond -- or reject and log on failure} (0,-4.9);
+\node[font=\scriptsize, text=darkgray, fill=white] at (4.5,-5.7) {Aggressive mode: the HMAC is appended to the request itself, saving one round trip};
+\end{tikzpicture}
+\caption{DNP3 Secure Authentication challenge-response for a critical function}
+\end{figure}
+
+Session keys are short-lived and are periodically replaced by the master using a long-term \emph{update key}. In SAv5, update keys can be distributed as pre-shared symmetric keys or, in larger deployments, through an authority using asymmetric cryptography. SA is also standardized internationally as IEC 62351-5.
+
 \subsection{SA Versions}
 
 \begin{center}
@@ -207,7 +268,7 @@ IEEE 1815 introduced Secure Authentication (SA) to address DNP3 security gaps.
 \midrule
 SAv2 & Basic HMAC authentication, manual key management \\
 SAv5 & Improved key management, asymmetric key support, IEC 62351-5 alignment \\
-SAv6 & Enhanced security, TLS support, certificate-based authentication \\
+SAv6 & Successor developed by the DNP Users Group with redesigned key handling \\
 \end{tabular}
 \end{center}
 
@@ -239,37 +300,62 @@ SAv5 is the current recommended version. It supports both symmetric (pre-shared 
     \item \textbf{VPN tunnels:} Encrypt WAN communications
 \end{itemize}
 
+\subsection{Monitoring}
+
+DNP3 traffic between a master and its outstations follows stable patterns. Monitoring should flag control functions (Select, Operate, Direct Operate) from unexpected sources or outside expected operating procedures, restart and file transfer functions, broadcast addresses, unusual bursts of authentication failures, and any DNP3 traffic on links where it is not expected.
+
+\begin{tipbox}
+Because SA does not encrypt traffic, passive monitoring and DNP3-aware intrusion detection remain fully effective even after SA is deployed. Encryption via TLS should be applied where confidentiality is required, with monitoring placed at tunnel endpoints.
+\end{tipbox}
+
+% ----------------------------------------------------------------------------
+%  SUMMARY
+% ----------------------------------------------------------------------------
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Utility backbone:} DNP3 connects control centers to RTUs and IEDs in electric, water, and oil/gas systems
+    \item \textbf{Report-by-exception:} Event buffering, unsolicited responses, and time stamps make it efficient over slow WAN links
+    \item \textbf{Insecure by default:} Original DNP3 has no authentication or encryption; control and restart functions act immediately
+    \item \textbf{SBO is not security:} Select-Before-Operate prevents accidents, not deliberate attacks
+    \item \textbf{Secure Authentication:} HMAC-based challenge-response (IEEE 1815, IEC 62351-5) verifies critical commands but does not encrypt
+    \item \textbf{Layered defense:} Combine SA with TLS or VPN tunnels, segmentation, strict firewall rules, and DNP3-aware monitoring
+\end{itemize}
+\end{definitionbox}
+
 % ----------------------------------------------------------------------------
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
 \section{Further Reading}
 
-\subsection*{Standards and Specifications}
+\subsection*{Standards and Guidelines}
 \begin{itemize}
-    \item \textbf{IEEE 1815-2012} -- DNP3 Standard\\
+    \item \textbf{IEEE 1815} -- Standard for Electric Power Systems Communications (DNP3)\\
           \url{https://standards.ieee.org/standard/1815-2012.html}
-    \item \textbf{DNP Users Group} -- Technical Resources\\
-          \url{https://www.dnp.org/}
+    \item \textbf{NIST SP 800-82 Rev. 3} -- Guide to Operational Technology (OT) Security\\
+          \url{https://csrc.nist.gov/pubs/sp/800/82/r3/final}
 \end{itemize}
 
-\subsection*{Security Resources}
+\subsection*{Resources}
 \begin{itemize}
-    \item \textbf{CISA} -- ICS-CERT DNP3 Advisories\\
+    \item \textbf{DNP Users Group} -- Technical Resources\\
+          \url{https://www.dnp.org/}
+    \item \textbf{CISA} -- ICS Advisories\\
           \url{https://www.cisa.gov/news-events/ics-advisories}
-    \item \textbf{NIST SP 800-82 Rev. 3} -- Guide to OT Security\\
-          \url{https://csrc.nist.gov/pubs/sp/800/82/r3/final}
 \end{itemize}
 
 \subsection*{Books}
 \begin{itemize}
-    \item Gordon Clarke -- \textit{Practical Modern SCADA Protocols} (Newnes)
+    \item Gordon Clarke, Deon Reynders, Edwin Wright -- \textit{Practical Modern SCADA Protocols: DNP3, 60870.5 and Related Systems} (Newnes)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
 \end{itemize}
 
 \vfill
 \begin{center}
-\textcolor{mediumgray}{\rule{0.5\textwidth}{0.5pt}}\\[1em]
-\textcolor{mediumgray}{\small Part of the OT Security Learning Series}
+\textit{Part of the OT Security Learning Series}
 \end{center}
 
 \end{document}

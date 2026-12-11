@@ -28,6 +28,10 @@
 
 \section{Introduction}
 
+\begin{infobox}
+OT cloud connectivity covers any data path between industrial control systems and cloud platforms, typically used for remote monitoring, analytics, and predictive maintenance. Because every such path extends the attack surface of the control environment, it must be justified, minimized, and restricted to outbound, read-only data flows.
+\end{infobox}
+
 \begin{warningbox}
 Cloud connectivity for OT environments should be \textbf{highly avoided}. When business requirements make it unavoidable, connectivity must be strictly limited to \textbf{outbound data flows for monitoring only}. The traditional air-gap model exists for good reason---every cloud connection introduces attack surface.
 \end{warningbox}
@@ -317,7 +321,7 @@ Some regulations may prohibit or restrict cloud connectivity for certain OT syst
     \item \textbf{ICS-CERT Recommended Practices} -- Defense in depth for ICS\\
           \url{https://www.cisa.gov/topics/industrial-control-systems}
     \item \textbf{NIST Cybersecurity for IoT} -- Considerations for connected devices\\
-          \url{https://www.nist.gov/programs-projects/nist-cybersecurity-iot-program}
+          \url{https://www.nist.gov/itl/applied-cybersecurity/nist-cybersecurity-iot-program}
 \end{itemize}
 
 \subsection*{Standards}
@@ -328,8 +332,8 @@ Some regulations may prohibit or restrict cloud connectivity for certain OT syst
 
 \subsection*{Books}
 \begin{itemize}
-    \item Knapp \& Langill -- \textit{Industrial Network Security} (Syngress)
-    \item Ackerman -- \textit{Industrial Cybersecurity} (Packt)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
+    \item Pascal Ackerman -- \textit{Industrial Cybersecurity}, 2nd ed. (Packt)
 \end{itemize}
 
 \vfill

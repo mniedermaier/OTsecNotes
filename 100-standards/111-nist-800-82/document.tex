@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={NIST SP 800-82},
@@ -20,7 +29,7 @@
     {NIST SP 800-82}
     {Guide to Operational Technology Security}
     {OT Security Learning Series}
-    {Document 111 \quad|\quad January 2026}
+    {Document 111 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -38,6 +47,8 @@
 
 NIST Special Publication 800-82 is the primary U.S. government guidance document for securing Operational Technology (OT) systems, including Industrial Control Systems (ICS), SCADA systems, and Distributed Control Systems (DCS).
 
+Unlike a certification standard, SP 800-82 is a \emph{guide}: it is freely available, not mandatory for private-sector organizations, and describes how to apply general-purpose security frameworks to systems that interact with the physical world. Its practical value lies in explaining \emph{why} OT is different and \emph{how} established IT controls must be tailored so that they do not endanger safety, reliability, or performance.
+
 \begin{infobox}
 NIST SP 800-82 Revision 3 (2023) represents a significant update, expanding scope from ICS to all OT systems and aligning with the NIST Cybersecurity Framework and SP 800-53.
 \end{infobox}
@@ -51,12 +62,45 @@ NIST SP 800-82 Revision 3 (2023) represents a significant update, expanding scop
 \rowcolor{primary}
 \textcolor{white}{\bfseries Version} & \textcolor{white}{\bfseries Year} & \textcolor{white}{\bfseries Key Changes} \\
 \midrule
-Original & 2006 & Initial ICS security guidance \\
-Revision 1 & 2011 & Updated threats, expanded controls \\
-Revision 2 & 2015 & Risk management, ISA/IEC 62443 alignment \\
+Original & 2011 & First final ICS security guide (drafts since 2006) \\
+Revision 1 & 2013 & ICS overlay aligned with SP 800-53 Rev. 4 \\
+Revision 2 & 2015 & Updated threats, tailoring guidance, ICS overlay \\
 Revision 3 & 2023 & OT scope, supply chain, cloud, CSF alignment \\
 \end{tabular}
 \end{center}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    milestone/.style={circle, fill=otprimary, minimum size=0.35cm, inner sep=0pt},
+    lbl/.style={rectangle, draw=otaccent, thick, fill=otaccent!10, rounded corners=3pt,
+                align=center, font=\small, text width=2.6cm, minimum height=1.1cm}
+]
+    \draw[thick, otprimary, ->, >=stealth] (-0.5,0) -- (13.5,0);
+    \foreach \x/\yr/\pos in {0.5/2006/below, 4/2011/above, 7/2013/below, 10/2015/above, 12.6/2023/below} {
+        \node[milestone] at (\x,0) {};
+        \node[font=\small\bfseries, \pos=0.15cm] at (\x,0) {\yr};
+    }
+    \node[lbl] at (0.5,1.4) {Initial public\\draft};
+    \node[lbl] at (4,-1.4) {First final\\release};
+    \node[lbl] at (7,1.4) {Rev. 1\\overlay update};
+    \node[lbl] at (10,-1.4) {Rev. 2\\ICS overlay};
+    \node[lbl, draw=otsuccess, fill=otsuccess!15] at (12.6,1.4) {Rev. 3\\OT scope + CSF};
+\end{tikzpicture}
+\caption{Evolution of NIST SP 800-82 from ICS to OT guidance}
+\end{figure}
+
+\subsection{What Changed in Revision 3}
+
+Revision 3, published in September 2023 and retitled \emph{Guide to Operational Technology (OT) Security}, broadened the scope beyond classic ICS to include building automation, transportation, physical access control, and other systems that monitor or change the physical environment. Notable changes include:
+
+\begin{itemize}
+    \item \textbf{OT terminology:} ``ICS'' replaced by the broader ``OT'' throughout
+    \item \textbf{Framework alignment:} Guidance mapped to the NIST Cybersecurity Framework functions
+    \item \textbf{Updated overlay:} OT overlay aligned with SP 800-53 Rev. 5 control baselines
+    \item \textbf{New topics:} Supply chain risk, IIoT, cloud connectivity, and zero trust considerations
+    \item \textbf{Risk tiers:} Risk management structured on the organization, mission/business process, and system levels of NIST SP 800-39
+\end{itemize}
 
 \subsection{Why NIST 800-82 Matters}
 
@@ -73,16 +117,16 @@ Revision 3 & 2023 & OT scope, supply chain, cloud, CSF alignment \\
 
 \section{Document Structure}
 
-NIST SP 800-82 Rev. 3 is organized into six main sections:
+NIST SP 800-82 Rev. 3 is organized into six main sections, followed by appendices that include the OT overlay, threat sources, and vulnerability catalogs:
 
 \begin{conceptbox}{Document Organization}
 \begin{enumerate}
     \item \textbf{Introduction:} Purpose, scope, and document structure
     \item \textbf{OT Overview:} System types, architectures, and components
-    \item \textbf{OT Risk Management:} Risk assessment and management approaches
-    \item \textbf{OT Security Program:} Governance, policies, and procedures
-    \item \textbf{OT Security Architecture:} Network design and segmentation
-    \item \textbf{Security Controls:} OT-specific control recommendations
+    \item \textbf{OT Security Program Development:} Governance, roles, policies, and procedures
+    \item \textbf{Risk Management for OT:} Risk framing, assessment, response, and monitoring
+    \item \textbf{OT Security Architecture:} Network design, segmentation, and defense-in-depth
+    \item \textbf{Applying the CSF to OT:} Recommended capabilities per CSF function
 \end{enumerate}
 \end{conceptbox}
 
@@ -112,6 +156,8 @@ IIoT & Industrial Internet of Things devices and sensors \\
 
 \subsection{Key Differences: IT vs OT}
 
+SP 800-82 dedicates significant attention to the characteristics that make OT security different from enterprise IT. These differences drive almost every tailoring decision in the rest of the guide.
+
 \begin{warningbox}
 NIST 800-82 emphasizes that OT environments have different priorities:
 \begin{itemize}
@@ -140,6 +186,10 @@ NIST 800-82 recommends a structured risk assessment approach:
     \item \textbf{Risk determination:} Calculate risk levels
     \item \textbf{Control recommendations:} Select appropriate mitigations
 \end{enumerate}
+
+\begin{tipbox}
+In OT, impact analysis must include physical consequences -- injury, environmental release, equipment damage, and loss of production -- not only data loss. SP 800-82 encourages involving process and safety engineers in every risk assessment.
+\end{tipbox}
 
 \subsection{Threat Sources}
 
@@ -181,7 +231,31 @@ NIST 800-82 advocates for layered security:
 
 \subsection{Network Segmentation}
 
-The document recommends network architecture based on zones:
+The document recommends network architecture based on zones, with all traffic between enterprise and control networks terminating in a DMZ rather than passing directly:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    zone/.style={rectangle, draw=#1, thick, fill=#1!12, rounded corners=4pt,
+                 minimum width=9cm, minimum height=0.9cm, align=center, font=\small},
+    fw/.style={rectangle, draw=otdanger, thick, fill=otdanger!15, rounded corners=2pt,
+               minimum width=1.6cm, minimum height=0.45cm, font=\small\bfseries},
+    arrow/.style={<->, thick, >=stealth}
+]
+    \node[zone=red] (ent) at (0,0) {\textbf{Enterprise Zone} -- business IT, email, ERP};
+    \node[fw] (fw1) at (0,-1.0) {Firewall};
+    \node[zone=orange] (dmz) at (0,-2.0) {\textbf{DMZ} -- historian replica, patch server, jump host};
+    \node[fw] (fw2) at (0,-3.0) {Firewall};
+    \node[zone=teal] (ctl) at (0,-4.0) {\textbf{Control Zone} -- HMI, SCADA servers, PLCs};
+    \node[zone=violet] (sis) at (0,-5.3) {\textbf{Safety Zone} -- SIS, isolated or tightly restricted};
+    \draw[arrow] (ent) -- (fw1);
+    \draw[arrow] (fw1) -- (dmz);
+    \draw[arrow] (dmz) -- (fw2);
+    \draw[arrow] (fw2) -- (ctl);
+    \draw[thick, dashed, otdanger] (ctl) -- (sis) node[midway, right=0.2cm, font=\small, text=otdanger] {minimal, one-way where possible};
+\end{tikzpicture}
+\caption{Zone-based OT architecture recommended in NIST SP 800-82}
+\end{figure}
 
 \begin{itemize}
     \item \textbf{Enterprise Zone:} Corporate IT network
@@ -222,6 +296,25 @@ SC & System/Comm Protection & Network segmentation, encryption \\
 \end{tabular}
 \end{center}
 
+\subsection{Applying the Overlay}
+
+The overlay does not replace SP 800-53; it adds OT-specific supplemental guidance and indicates where controls should be added, removed, or modified for low, moderate, and high impact baselines. Where a control cannot be implemented on a device -- for example, account lockout on an HMI that operators must always be able to use -- the guide recommends \textbf{compensating controls} such as physical access restrictions, network-level authentication, or enhanced monitoring.
+
+\begin{center}
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{p{3cm}p{4.5cm}p{5.5cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Control} & \textcolor{white}{\bfseries Typical IT Approach} & \textcolor{white}{\bfseries OT Adaptation} \\
+\midrule
+Patching & Regular, automated cycles & Vendor-tested, scheduled outages \\
+Anti-malware & Real-time scanning & Application allowlisting \\
+Session lock & Short inactivity timeout & Disabled or extended on operator HMIs \\
+Encryption & End-to-end by default & Assessed for latency and legacy support \\
+Account lockout & After failed attempts & Avoid on safety-critical consoles \\
+\end{tabular}
+\end{center}
+
 \subsection{Key Control Recommendations}
 
 \begin{dangerbox}
@@ -253,6 +346,29 @@ NIST 800-82 recommends implementing security in phases:
     \item \textbf{Operations:} Monitor, maintain, and improve
 \end{enumerate}
 
+\subsection{Mapping to the Cybersecurity Framework}
+
+Rev. 3 organizes its recommended capabilities around the CSF functions, which helps organizations communicate OT security posture in the same language used for enterprise IT:
+
+\begin{center}
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{p{2.5cm}p{10.5cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Function} & \textcolor{white}{\bfseries Example OT Capabilities} \\
+\midrule
+Identify & Asset inventory, network diagrams, data flow mapping, risk assessment \\
+Protect & Segmentation, access control, hardening, secure remote access, backups \\
+Detect & Passive network monitoring, log collection, anomaly detection \\
+Respond & OT-aware incident response plans, coordination with operations and safety \\
+Recover & Tested restore of controllers and servers, known-good configurations \\
+\end{tabular}
+\end{center}
+
+\begin{warningbox}
+CSF 2.0 (2024) added a sixth function, \textbf{Govern}. SP 800-82 Rev. 3 predates it, so organizations using CSF 2.0 should map OT governance activities (roles, policy, supply chain oversight) to the new function themselves.
+\end{warningbox}
+
 \subsection{Integration with Other Standards}
 
 \begin{infobox}
@@ -269,9 +385,23 @@ NIST 800-82 aligns with and references:
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Authoritative Guide:} SP 800-82 is the primary U.S. federal guidance for OT security, freely available and widely used internationally
+    \item \textbf{Broader Scope:} Rev. 3 (2023) expanded coverage from ICS to all OT, including building and physical access systems
+    \item \textbf{OT Priorities:} Availability and safety come first; IT controls must be tailored rather than copied
+    \item \textbf{Risk-Based:} Impact analysis must consider physical consequences and involve operations and safety staff
+    \item \textbf{Architecture:} Zone-based segmentation with a DMZ between enterprise and control networks is the foundation
+    \item \textbf{OT Overlay:} Tailors SP 800-53 controls, using compensating controls where devices cannot comply
+    \item \textbf{Framework Alignment:} Capabilities map to CSF functions and complement ISA/IEC 62443
+\end{itemize}
+\end{definitionbox}
+
 \section{Further Reading}
 
-\subsection*{NIST Publications}
+\subsection*{Standards and Guidelines}
 \begin{itemize}
     \item \textbf{NIST SP 800-82 Rev. 3} -- Guide to OT Security\\
           \url{https://csrc.nist.gov/pubs/sp/800/82/r3/final}
@@ -281,16 +411,23 @@ NIST 800-82 aligns with and references:
           \url{https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final}
 \end{itemize}
 
-\subsection*{Related Standards}
+\subsection*{Resources}
 \begin{itemize}
     \item \textbf{ISA/IEC 62443} -- Industrial Automation Security\\
           \url{https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards}
+    \item \textbf{CISA Industrial Control Systems} -- Advisories and guidance\\
+          \url{https://www.cisa.gov/topics/industrial-control-systems}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
+    \item Pascal Ackerman -- \textit{Industrial Cybersecurity}, 2nd ed. (Packt)
 \end{itemize}
 
 \vfill
 \begin{center}
-\textcolor{mediumgray}{\rule{0.5\textwidth}{0.5pt}}\\[1em]
-\textcolor{mediumgray}{\small Part of the OT Security Learning Series}
+\textit{Part of the OT Security Learning Series}
 \end{center}
 
 \end{document}

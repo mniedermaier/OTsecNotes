@@ -4,6 +4,16 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+\usetikzlibrary{decorations.pathreplacing}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={Modbus Protocol},
@@ -20,7 +30,7 @@
     {Modbus Protocol}
     {Understanding the Most Common Industrial Protocol}
     {OT Security Learning Series}
-    {Document 200 \quad|\quad January 2026}
+    {Document 200 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -86,6 +96,28 @@ Modbus uses a master-slave (client-server) architecture:
 \end{itemize}
 \end{conceptbox}
 
+A Modbus server never speaks unless spoken to. The client polls each server cyclically, typically every few hundred milliseconds, and the server returns either the requested data or an exception response. Because the server cannot verify who is asking, any device that can reach it on the network is treated as a legitimate client.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={rectangle, draw, thick, rounded corners=3pt, minimum width=3cm,
+                minimum height=1cm, align=center, font=\small},
+    arrow/.style={->, thick, >=stealth}
+]
+\node[box, fill=otprimary!15] (client) at (0,0) {\textbf{Client / Master}\\HMI, SCADA, PLC};
+\node[box, fill=otaccent!15] (s1) at (7,1.4) {\textbf{Server (Unit 1)}\\Remote I/O};
+\node[box, fill=otaccent!15] (s2) at (7,0) {\textbf{Server (Unit 2)}\\Drive / VFD};
+\node[box, fill=otaccent!15] (s3) at (7,-1.4) {\textbf{Server (Unit 3)}\\Energy meter};
+\draw[arrow, <->, otprimary] (client.east) -- node[above, font=\scriptsize, sloped] {request / response} (s1.west);
+\draw[arrow, <->, otprimary] (client.east) -- node[above, font=\scriptsize] {poll} (s2.west);
+\draw[arrow, <->, otprimary] (client.east) -- (s3.west);
+\node[box, fill=otdanger!15, draw=otdanger] (att) at (0,-2.4) {\textbf{Rogue client}\\no credentials needed};
+\draw[arrow, otdanger, dashed] (att.east) -- node[below, font=\scriptsize, sloped] {write accepted} (s3.south west);
+\end{tikzpicture}
+\caption{Modbus client/server polling -- servers answer any client that can reach them}
+\end{figure}
+
 \subsection{Data Model}
 
 Modbus defines four primary data types:
@@ -101,6 +133,56 @@ Coils & Read/Write & 1 bit & Digital outputs (relays, actuators) \\
 Discrete Inputs & Read Only & 1 bit & Digital inputs (switches, sensors) \\
 Holding Registers & Read/Write & 16 bits & Analog outputs, setpoints, config \\
 Input Registers & Read Only & 16 bits & Analog inputs (measurements) \\
+\end{tabular}
+\end{center}
+
+\subsection{Modbus TCP Frame Structure}
+
+Modbus TCP wraps the protocol data unit (PDU) -- function code plus data -- in a 7-byte MBAP (Modbus Application Protocol) header. The serial checksum of Modbus RTU is dropped because TCP provides its own error detection, but no field provides authentication or integrity protection.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    field/.style={rectangle, draw, thick, minimum height=1cm, align=center, font=\small},
+    lbl/.style={font=\scriptsize, text=darkgray}
+]
+\node[field, fill=otprimary!15, minimum width=2.2cm] (tid) at (0,0) {Transaction\\ID};
+\node[field, fill=otprimary!15, minimum width=2.2cm, right=0pt of tid] (pid) {Protocol\\ID};
+\node[field, fill=otprimary!15, minimum width=1.8cm, right=0pt of pid] (len) {Length};
+\node[field, fill=otprimary!15, minimum width=1.6cm, right=0pt of len] (uid) {Unit\\ID};
+\node[field, fill=otaccent!25, minimum width=1.8cm, right=0pt of uid] (fc) {Function\\Code};
+\node[field, fill=otaccent!25, minimum width=3.4cm, right=0pt of fc] (data) {Data\\(address, values)};
+\node[lbl, below=1pt of tid] {2 bytes};
+\node[lbl, below=1pt of pid] {2 bytes};
+\node[lbl, below=1pt of len] {2 bytes};
+\node[lbl, below=1pt of uid] {1 byte};
+\node[lbl, below=1pt of fc] {1 byte};
+\node[lbl, below=1pt of data] {0--252 bytes};
+\draw[thick, otprimary, decorate, decoration={brace, amplitude=6pt}]
+    (tid.north west) ++(0,0.1) -- ($(uid.north east)+(0,0.1)$)
+    node[midway, above=7pt, font=\small\bfseries, text=otprimary] {MBAP Header (7 bytes)};
+\draw[thick, otaccent, decorate, decoration={brace, amplitude=6pt}]
+    (fc.north west) ++(0,0.1) -- ($(data.north east)+(0,0.1)$)
+    node[midway, above=7pt, font=\small\bfseries, text=otaccent] {PDU (max.\ 253 bytes)};
+\node[font=\small, text=otdanger, align=center] at ($(len.south)!0.5!(fc.south)+(0,-1.1)$)
+    {No authentication, signature, or sequence protection in any field};
+\end{tikzpicture}
+\caption{Modbus TCP application data unit (ADU) on TCP port 502}
+\end{figure}
+
+\begin{center}
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{p{3cm}p{10cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Field} & \textcolor{white}{\bfseries Purpose} \\
+\midrule
+Transaction ID & Matches responses to requests; chosen by the client \\
+Protocol ID & Always 0x0000 for Modbus \\
+Length & Number of following bytes (Unit ID + PDU) \\
+Unit ID & Addresses a serial device behind a gateway; often ignored by native TCP devices \\
+Function Code & Operation requested; set high bit (0x80) signals an exception \\
+Data & Start address, quantity, and values \\
 \end{tabular}
 \end{center}
 
@@ -133,6 +215,18 @@ Modbus operations are defined by function codes:
 \begin{warningbox}
 Function codes 0x05, 0x06, 0x0F, and 0x10 allow writing to devices. An attacker with network access can use these to manipulate physical processes without any authentication.
 \end{warningbox}
+
+\subsection{Diagnostic and Exception Behavior}
+
+Beyond the data access codes, Modbus defines diagnostic and identification functions that are valuable for attackers during reconnaissance:
+
+\begin{itemize}
+    \item \textbf{0x08 Diagnostics:} Sub-function 0x04 (Force Listen Only Mode) can silence a serial device until it is restarted
+    \item \textbf{0x2B/0x0E Read Device Identification:} Returns vendor, product code, and firmware revision
+    \item \textbf{0x11 Report Server ID:} Returns device-specific identification data
+\end{itemize}
+
+When a server cannot process a request, it returns the function code with the high bit set (e.g., 0x83) and an exception code such as 0x01 (Illegal Function), 0x02 (Illegal Data Address), or 0x03 (Illegal Data Value). Probing addresses and observing exception codes allows an attacker to map a device's register layout without any documentation.
 
 % ----------------------------------------------------------------------------
 %  SECURITY CONCERNS
@@ -209,38 +303,68 @@ Since Modbus cannot be secured at the protocol level, defense must rely on compe
     \item \textbf{Logging:} Record all Modbus transactions for forensics
 \end{itemize}
 
+Modbus traffic is highly deterministic: the same clients poll the same registers at fixed intervals. This makes allowlisting effective -- an alert should fire for any new client IP, any write function code from a system that normally only reads, any access to previously unused register ranges, or a sudden increase in exception responses that indicates scanning.
+
+\begin{successbox}
+\textbf{Practical function code filtering:} Most HMIs and historians only need read functions (0x01--0x04). Permit write codes (0x05, 0x06, 0x0F, 0x10) only from the specific engineering or control systems that require them, and block diagnostic codes (0x08) and unused codes entirely.
+\end{successbox}
+
 \subsection{Modbus/TCP Security Extension}
 
 \begin{infobox}
 The Modbus organization released a security specification that adds TLS encryption and role-based access control. However, adoption remains limited due to legacy device constraints.
 \end{infobox}
 
+Modbus/TCP Security (often called Modbus Secure) runs on TCP port 802 and uses mutual TLS authentication with X.509v3 certificates. Roles can be embedded in a certificate extension so that the server can authorize individual function codes per role. Deploying it requires a certificate management process and devices that support it, so in practice it is mainly an option for new installations, while existing plants continue to rely on compensating controls.
+
 % ----------------------------------------------------------------------------
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Ubiquitous and simple:} Modbus RTU and Modbus TCP connect devices across virtually every industrial sector and will remain in service for decades
+    \item \textbf{No inherent security:} The protocol has no authentication, encryption, integrity protection, or authorization -- any reachable client is trusted
+    \item \textbf{Write codes are dangerous:} Function codes 0x05, 0x06, 0x0F, and 0x10 directly change physical outputs and setpoints
+    \item \textbf{Reconnaissance is easy:} Port 502 scans, device identification, and exception codes reveal device details and register layouts
+    \item \textbf{Compensating controls:} Segmentation, restrictive firewalls, and function code filtering with OT-aware inspection are the primary defenses
+    \item \textbf{Deterministic traffic:} Predictable polling patterns make anomaly detection and allowlisting highly effective
+    \item \textbf{Modbus Secure:} TLS-based Modbus/TCP Security exists for new deployments but requires certificate management
+\end{itemize}
+\end{definitionbox}
+
 \section{Further Reading}
 
-\subsection*{Specifications}
+\subsection*{Standards and Guidelines}
 \begin{itemize}
-    \item \textbf{Modbus Organization} -- Protocol Specifications\\
+    \item \textbf{Modbus Organization} -- Modbus Application Protocol and Modbus/TCP Security Specifications\\
           \url{https://www.modbus.org/modbus-specifications}
-    \item \textbf{Modbus/TCP Security} -- Protocol Specification\\
-          \url{https://www.modbus.org/technical-resources}
+    \item \textbf{NIST SP 800-82 Rev. 3} -- Guide to Operational Technology (OT) Security\\
+          \url{https://csrc.nist.gov/pubs/sp/800/82/r3/final}
+    \item \textbf{ISA/IEC 62443} -- Industrial Automation and Control Systems Security\\
+          \url{https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards}
 \end{itemize}
 
-\subsection*{Security Resources}
+\subsection*{Resources}
 \begin{itemize}
-    \item \textbf{CISA} -- ICS-CERT Advisories\\
+    \item \textbf{Modbus Organization} -- Protocol home and resources\\
+          \url{https://www.modbus.org/}
+    \item \textbf{CISA} -- ICS Advisories\\
           \url{https://www.cisa.gov/news-events/ics-advisories}
-    \item \textbf{NIST SP 800-82} -- Guide to OT Security\\
-          \url{https://csrc.nist.gov/pubs/sp/800/82/r3/final}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
+    \item Clint Bodungen, Bryan Singer, Aaron Shbeeb, Kyle Wilhoit, Stephen Hilt -- \textit{Hacking Exposed Industrial Control Systems} (McGraw-Hill)
+    \item Perry S. Marshall, John S. Rinaldi -- \textit{Industrial Ethernet}, 2nd ed. (ISA)
 \end{itemize}
 
 \vfill
 \begin{center}
-\textcolor{mediumgray}{\rule{0.5\textwidth}{0.5pt}}\\[1em]
-\textcolor{mediumgray}{\small Part of the OT Security Learning Series}
+\textit{Part of the OT Security Learning Series}
 \end{center}
 
 \end{document}

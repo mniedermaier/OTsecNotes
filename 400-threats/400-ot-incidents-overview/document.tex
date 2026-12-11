@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={OT Security Incidents Overview},
@@ -20,7 +29,7 @@
     {OT Security Incidents}
     {Overview of Notable Attacks on Industrial Control Systems}
     {OT Security Learning Series}
-    {Document 400 \quad|\quad January 2026}
+    {Document 400 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -39,7 +48,7 @@
 The history of attacks on Operational Technology (OT) and Industrial Control Systems (ICS) provides valuable lessons for security professionals. Understanding how past incidents occurred helps organizations identify vulnerabilities and implement effective defenses.
 
 \begin{infobox}
-This document provides an overview of significant OT/ICS security incidents, covering attack patterns, common vectors, and key lessons learned from historical attacks on industrial control systems.
+This document provides an overview of significant OT/ICS security incidents from Stuxnet (2010) to FrostyGoop (2024). It categorizes incidents by threat actor and by depth of OT impact, highlights common attack vectors, and summarizes the recurring lessons learned from attacks on industrial control systems.
 \end{infobox}
 
 \subsection{Why Study Past Incidents?}
@@ -49,7 +58,10 @@ This document provides an overview of significant OT/ICS security incidents, cov
     \item \textbf{Identify patterns:} Many attacks share common techniques and entry points
     \item \textbf{Justify investments:} Real-world examples demonstrate the need for OT security
     \item \textbf{Improve detection:} Knowledge of attack behaviors aids in building detection capabilities
+    \item \textbf{Exercise realistically:} Historical incidents provide credible scenarios for tabletop exercises
 \end{itemize}
+
+Publicly documented OT incidents are only a small fraction of what actually occurs. Many events are never detected, are misclassified as equipment faults, or are not disclosed. The cases below are well-established incidents with public reporting from governments or researchers.
 
 % ----------------------------------------------------------------------------
 %  TIMELINE
@@ -57,37 +69,111 @@ This document provides an overview of significant OT/ICS security incidents, cov
 
 \section{Timeline of Major Incidents}
 
-\begin{center}
+Figure~\ref{fig:timeline} shows the most significant publicly known OT/ICS incidents since 2010, colored by the type of threat actor involved.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.95, transform shape,
+    evt/.style={circle, fill=#1, draw=white, thick, minimum size=0.28cm, inner sep=0pt},
+    lbl/.style={rectangle, rounded corners=2pt, draw=#1, fill=#1!10, thick,
+                text width=1.85cm, align=center, font=\scriptsize, inner sep=2pt},
+    stem/.style={thin, gray!70}
+]
+    % Axis
+    \draw[very thick, otprimary, ->, >=stealth] (-0.4,0) -- (14.8,0);
+    \foreach \y in {2010,2012,...,2024} {
+        \pgfmathsetmacro{\x}{\y-2010}
+        \draw[otprimary, thick] (\x,0.08) -- (\x,-0.08);
+        \node[font=\scriptsize\bfseries, text=otprimary, fill=white, inner sep=1pt] at (\x,-0.28) {\y};
+    }
+
+    % Events: year offset, label height, color, text
+    \foreach \x/\h/\c/\t in {
+        0/1.0/otdanger/{\textbf{2010} Stuxnet},
+        4/-1.1/gray/{\textbf{2014} German steel mill},
+        5/1.0/otdanger/{\textbf{2015} Ukraine grid},
+        6/-1.1/otdanger/{\textbf{2016} Industroyer},
+        7/2.0/otdanger/{\textbf{2017} TRITON},
+        7.15/-2.1/otdanger/{\textbf{2017} NotPetya},
+        9/1.0/otwarning/{\textbf{2019} Norsk Hydro},
+        11/-1.1/otwarning/{\textbf{2021} Colonial Pipeline},
+        11.15/2.0/gray/{\textbf{2021} Oldsmar},
+        12/-2.1/otdanger/{\textbf{2022} Industroyer2},
+        12.15/1.0/otdanger/{\textbf{2022} Pipedream},
+        13/-1.1/otinfo/{\textbf{2023} PLC defacements},
+        14/2.0/gray/{\textbf{2024} FrostyGoop}
+    } {
+        \draw[stem] (\x,0) -- (\x,\h);
+        \node[evt=\c] at (\x,0) {};
+        \node[lbl=\c] at (\x,\h) {\t};
+    }
+
+    % Legend
+    \node[evt=otdanger] at (1.0,-3.1) {}; \node[font=\scriptsize, anchor=west] at (1.2,-3.1) {Nation-state};
+    \node[evt=otwarning] at (4.0,-3.1) {}; \node[font=\scriptsize, anchor=west] at (4.2,-3.1) {Criminal / ransomware};
+    \node[evt=otinfo] at (7.8,-3.1) {}; \node[font=\scriptsize, anchor=west] at (8.0,-3.1) {Hacktivist persona};
+    \node[evt=gray] at (11.0,-3.1) {}; \node[font=\scriptsize, anchor=west] at (11.2,-3.1) {Unattributed};
+\end{tikzpicture}
+\caption{Timeline of major OT/ICS security incidents (2010--2024)}
+\label{fig:timeline}
+\end{figure}
+
+\begin{table}[H]
+\centering
 \small
 \rowcolors{2}{lightgray}{white}
-\begin{tabular}{p{1.5cm}p{4cm}p{7.5cm}}
+\begin{tabular}{p{1.2cm}p{3.6cm}p{9cm}}
 \rowcolor{primary}
 \textcolor{white}{\bfseries Year} & \textcolor{white}{\bfseries Incident} & \textcolor{white}{\bfseries Impact} \\
 \midrule
-2010 & Stuxnet & Destroyed Iranian uranium enrichment centrifuges \\
-2014 & German Steel Mill & Physical damage to blast furnace \\
-2015 & Ukraine Power Grid & 225,000 customers lost power \\
-2016 & Ukraine Power Grid (Industroyer) & Power outage in Kyiv \\
-2017 & TRITON/TRISIS & Targeted safety instrumented systems \\
-2017 & NotPetya & Global disruption, \$10B+ damages \\
-2019 & LockerGoga (Norsk Hydro) & Aluminum production halted \\
-2020 & SolarWinds & Supply chain compromise affecting OT vendors \\
-2021 & Colonial Pipeline & Fuel supply disruption, US East Coast \\
-2021 & Oldsmar Water & Attempted manipulation of water treatment \\
-2021 & JBS Foods & Meat processing shutdown \\
-2022 & Viasat/Ukraine & Satellite communications disrupted \\
+2010 & Stuxnet & Sabotaged Iranian uranium enrichment centrifuges by manipulating PLC logic \\
+2014 & German Steel Mill & Uncontrolled shutdown caused massive damage to a blast furnace \\
+2015 & Ukraine Power Grid & Remote breaker operations; about 225,000 customers lost power \\
+2016 & Industroyer / CrashOverride & Substation attack using native ICS protocols; outage in Kyiv \\
+2017 & TRITON / TRISIS & Safety instrumented system targeted at a petrochemical facility \\
+2017 & NotPetya & Destructive wiper; global disruption, estimated \$10B+ damages \\
+2019 & LockerGoga (Norsk Hydro) & Ransomware forced aluminum plants to manual operation \\
+2020 & SolarWinds & IT supply chain compromise affecting many critical infrastructure organizations \\
+2021 & Oldsmar Water & Remote HMI access used to raise sodium hydroxide setpoint \\
+2021 & Colonial Pipeline & Ransomware on IT led to precautionary pipeline shutdown \\
+2021 & JBS Foods & Ransomware halted meat processing plants \\
+2022 & Viasat / AcidRain & Satellite modems wiped; remote monitoring of wind turbines lost \\
+2022 & Industroyer2 & Renewed attempt against Ukrainian high-voltage substations; thwarted \\
+2022 & Pipedream / INCONTROLLER & Modular ICS attack toolkit discovered before deployment \\
+2023 & PLC/HMI defacements & Internet-exposed PLCs at US water utilities defaced \\
+2024 & FrostyGoop & Modbus attack disrupted district heating in Lviv, Ukraine \\
 \end{tabular}
-\end{center}
+\caption{Major OT/ICS incidents and their impact}
+\end{table}
+
+\subsection{Recent Developments (2022--2024)}
+
+Several recent incidents illustrate how the threat landscape has broadened:
+
+\begin{itemize}
+    \item \textbf{Industroyer2 (2022):} A successor to Industroyer targeting Ukrainian high-voltage substations via IEC 60870-5-104. The attack was detected and prevented before the planned outage.
+    \item \textbf{Pipedream / INCONTROLLER (2022):} A modular toolkit able to scan for, compromise, and manipulate PLCs from multiple vendors and OPC UA servers. Joint US government advisory AA22-103A described it before any known destructive use.
+    \item \textbf{Unitronics PLC defacements (2023):} Actors operating as ``CyberAv3ngers'', assessed by US agencies as affiliated with Iran's IRGC, defaced internet-exposed PLC/HMI units at several US water utilities, including one in Aliquippa, Pennsylvania. Default passwords and direct internet exposure made the attacks trivial.
+    \item \textbf{FrostyGoop / BUSTLEBERM (2024):} Malware that sent Modbus TCP commands to heating controllers in Lviv in January 2024, leaving about 600 apartment buildings without heating for roughly two days during sub-zero temperatures.
+    \item \textbf{Pre-positioning (2023--2024):} US agencies warned that state-sponsored actors (Volt Typhoon) had gained long-term access to critical infrastructure IT networks, likely to enable future disruption of OT.
+\end{itemize}
+
+\begin{warningbox}
+The 2023 PLC defacements and FrostyGoop show that OT attacks no longer require Stuxnet-level resources. Internet-exposed devices, default credentials, and unauthenticated protocols such as Modbus allow low-sophistication actors to cause real-world impact.
+\end{warningbox}
 
 % ----------------------------------------------------------------------------
 %  ATTACK CATEGORIES
 % ----------------------------------------------------------------------------
 
-\section{Attack Categories}
+\section{Incident Categorization}
 
-\subsection{Nation-State Attacks}
+Incidents can be categorized along two complementary dimensions: \textbf{who} was behind them (threat actor) and \textbf{how deep} the impact reached into the OT environment.
 
-\begin{conceptbox}{Characteristics of Nation-State Attacks}
+\subsection{By Threat Actor}
+
+\begin{conceptbox}{Nation-State Attacks}
 \begin{itemize}
     \item Highly sophisticated and well-resourced
     \item Often target critical infrastructure
@@ -95,12 +181,10 @@ This document provides an overview of significant OT/ICS security incidents, cov
     \item Focus on espionage, sabotage, or pre-positioning
 \end{itemize}
 
-\textbf{Examples:} Stuxnet, Ukraine Power Grid attacks, TRITON
+\textbf{Examples:} Stuxnet, Ukraine Power Grid attacks, TRITON, Industroyer2, Pipedream
 \end{conceptbox}
 
-\subsection{Ransomware and Criminal Attacks}
-
-\begin{conceptbox}{Characteristics of Criminal Attacks}
+\begin{conceptbox}{Ransomware and Criminal Attacks}
 \begin{itemize}
     \item Financially motivated
     \item Often opportunistic rather than targeted
@@ -111,9 +195,18 @@ This document provides an overview of significant OT/ICS security incidents, cov
 \textbf{Examples:} Colonial Pipeline, JBS Foods, Norsk Hydro
 \end{conceptbox}
 
-\subsection{Insider Threats}
+\begin{conceptbox}{Hacktivists and Hacktivist Personas}
+\begin{itemize}
+    \item Motivated by political messaging and visibility
+    \item Typically exploit internet-exposed HMIs and PLCs with weak or default passwords
+    \item Some ``hacktivist'' groups are assessed by governments as state-affiliated fronts
+    \item Impact often limited, but can disrupt operations and erode public trust
+\end{itemize}
 
-\begin{conceptbox}{Characteristics of Insider Threats}
+\textbf{Examples:} 2023 PLC defacements at US water utilities (CyberAv3ngers)
+\end{conceptbox}
+
+\begin{conceptbox}{Insider Threats}
 \begin{itemize}
     \item Authorized access misused
     \item May be malicious or unintentional
@@ -121,8 +214,43 @@ This document provides an overview of significant OT/ICS security incidents, cov
     \item Can cause significant damage due to system knowledge
 \end{itemize}
 
-\textbf{Examples:} Maroochy Shire sewage spill (2000)
+\textbf{Examples:} Maroochy Shire sewage spill (2000), caused by a former contractor
 \end{conceptbox}
+
+\subsection{By Depth of OT Impact}
+
+Not every ``OT incident'' involves manipulation of control systems. Figure~\ref{fig:impactdepth} classifies incidents by how far the attacker's actions reached into the process.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    lvl/.style={rectangle, draw=#1, thick, fill=#1!15, rounded corners=3pt,
+                minimum height=1.25cm, align=flush left, font=\small, text width=5.6cm, inner sep=4pt},
+    exbox/.style={rectangle, draw=gray!50, fill=lightgray, rounded corners=3pt,
+                minimum height=1.25cm, align=flush left, font=\small, text width=6.6cm, inner sep=4pt},
+    tag/.style={circle, fill=#1, text=white, font=\small\bfseries, minimum size=0.6cm, inner sep=0pt}
+]
+    \foreach \n/\y/\c/\t/\d/\e in {
+        4/0/otdanger/{Safety / physical destruction}/{Equipment damage, safety systems targeted}/{Stuxnet, German steel mill, TRITON},
+        3/-1.6/otdanger!60!otwarning/{Direct process manipulation}/{Control commands, setpoints, breakers}/{Ukraine 2015 and 2016, Oldsmar, Industroyer2 (attempted), FrostyGoop},
+        2/-3.2/otwarning/{OT systems disrupted}/{HMIs, servers, or devices unavailable}/{Norsk Hydro, NotPetya, 2023 PLC defacements, Viasat/AcidRain},
+        1/-4.8/otinfo/{IT-only, OT halted}/{Precautionary shutdown of operations}/{Colonial Pipeline, JBS Foods}
+    } {
+        \node[tag=\c] (t\n) at (0,\y) {\n};
+        \node[lvl=\c, anchor=west] (l\n) at (0.5,\y) {\textbf{\t}\\\d};
+        \node[exbox, anchor=west] at (6.9,\y) {\textit{Examples:} \e};
+        \draw[->, >=stealth, thick, gray] (l\n.east) -- ++(0.4,0);
+    }
+    \draw[->, >=stealth, very thick, otprimary] (-0.7,-5.4) -- (-0.7,0.6)
+        node[midway, rotate=90, above, font=\footnotesize\bfseries] {Increasing OT impact};
+\end{tikzpicture}
+\caption{Categorization of incidents by depth of OT impact}
+\label{fig:impactdepth}
+\end{figure}
+
+\begin{tipbox}
+Level 1 incidents are the most common and are often underestimated: even without touching a single PLC, ransomware can stop production because operators lose visibility, billing, or scheduling systems and choose to shut down safely.
+\end{tipbox}
 
 % ----------------------------------------------------------------------------
 %  COMMON ATTACK VECTORS
@@ -131,7 +259,7 @@ This document provides an overview of significant OT/ICS security incidents, cov
 \section{Common Attack Vectors}
 
 \begin{warningbox}
-Most OT security incidents do not begin with direct attacks on OT systems. Attackers typically compromise IT networks first, then pivot to OT environments.
+Most OT security incidents do not begin with direct attacks on OT systems. Attackers typically compromise IT networks first, then pivot to OT environments. The notable exceptions are internet-exposed OT devices, which can be attacked directly.
 \end{warningbox}
 
 \subsection{Initial Access Methods}
@@ -153,6 +281,23 @@ Most OT security incidents do not begin with direct attacks on OT systems. Attac
     \item \textbf{Flat Networks:} Lack of segmentation allowing direct access
 \end{enumerate}
 
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{p{3.2cm}p{4.2cm}p{6.4cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Incident} & \textcolor{white}{\bfseries Initial Access} & \textcolor{white}{\bfseries Path to OT} \\
+\midrule
+Stuxnet & Removable media (assumed) & Spread across air-gapped engineering systems \\
+Ukraine 2015 & Spear phishing & Stolen VPN credentials, operator HMIs \\
+Colonial Pipeline & Compromised VPN password & None -- OT shut down as precaution \\
+Oldsmar & Remote access software & Direct HMI control \\
+2023 PLC defacements & Internet-exposed PLC/HMI & Default password, direct access \\
+\end{tabular}
+\caption{Initial access and path to OT in selected incidents}
+\end{table}
+
 % ----------------------------------------------------------------------------
 %  LESSONS LEARNED
 % ----------------------------------------------------------------------------
@@ -171,28 +316,62 @@ Most OT security incidents do not begin with direct attacks on OT systems. Attac
 \end{enumerate}
 \end{successbox}
 
+\begin{dangerbox}
+Most incidents exploited \textbf{basic security gaps} -- missing MFA, default passwords, internet exposure, and flat networks -- rather than zero-day vulnerabilities. Fixing fundamentals would have prevented or limited the majority of them.
+\end{dangerbox}
+
+% ----------------------------------------------------------------------------
+%  SUMMARY
+% ----------------------------------------------------------------------------
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Growing frequency:} OT incidents have evolved from rare, highly sophisticated operations (Stuxnet) to regular events involving criminals and hacktivists
+    \item \textbf{Two dimensions:} Categorize incidents by threat actor and by depth of OT impact to understand risk realistically
+    \item \textbf{IT is the usual entry:} Most attacks start in IT and pivot to OT; internet-exposed OT devices are the main exception
+    \item \textbf{Indirect impact counts:} Ransomware on IT can halt operations without touching a controller
+    \item \textbf{Lower barriers:} Unauthenticated protocols and default credentials let low-skill actors cause physical effects
+    \item \textbf{Fundamentals work:} Segmentation, MFA, monitoring, patching, and OT-specific incident response address most observed attack paths
+\end{itemize}
+\end{definitionbox}
+
 % ----------------------------------------------------------------------------
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
 \section{Further Reading}
 
-\subsection*{Reports and Analysis}
+\subsection*{Standards and Guidelines}
+\begin{itemize}
+    \item \textbf{NIST SP 800-82 Rev. 3} -- Guide to Operational Technology Security\\
+          \url{https://csrc.nist.gov/pubs/sp/800/82/r3/final}
+    \item \textbf{NIST Cybersecurity Framework}\\
+          \url{https://www.nist.gov/cyberframework}
+    \item \textbf{IEC 62443 Series}\\
+          \url{https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards}
+\end{itemize}
+
+\subsection*{Resources}
 \begin{itemize}
     \item \textbf{CISA ICS Advisories}\\
           \url{https://www.cisa.gov/news-events/ics-advisories}
+    \item \textbf{CISA AA22-103A} -- APT Cyber Tools Targeting ICS/SCADA Devices (Pipedream)\\
+          \url{https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-103a}
+    \item \textbf{CISA AA23-335A} -- IRGC-Affiliated Cyber Actors Exploit PLCs\\
+          \url{https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a}
     \item \textbf{MITRE ATT\&CK for ICS}\\
           \url{https://attack.mitre.org/techniques/ics/}
     \item \textbf{Dragos Year in Review Reports}\\
           \url{https://www.dragos.com/year-in-review/}
 \end{itemize}
 
-\subsection*{Standards}
+\subsection*{Books}
 \begin{itemize}
-    \item \textbf{NIST Cybersecurity Framework}\\
-          \url{https://www.nist.gov/cyberframework}
-    \item \textbf{IEC 62443 Series}\\
-          \url{https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards}
+    \item Kim Zetter -- \textit{Countdown to Zero Day} (Crown)
+    \item Andy Greenberg -- \textit{Sandworm} (Doubleday)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
 \end{itemize}
 
 \vfill

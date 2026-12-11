@@ -20,7 +20,7 @@
     {EU NIS2 Directive}
     {Network and Information Security Requirements for Critical Infrastructure}
     {OT Security Learning Series}
-    {Document 140 \quad|\quad January 2026}
+    {Document 140 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 \tableofcontents
@@ -35,6 +35,8 @@ The NIS2 Directive (Directive (EU) 2022/2555) is the European Union's updated cy
 The Network and Information Security Directive 2 (NIS2) represents a major evolution in EU cybersecurity regulation. As cyber threats to critical infrastructure have increased in sophistication and frequency, the EU recognized the need to strengthen and harmonize cybersecurity requirements across member states.
 
 For organizations operating OT and industrial control systems, NIS2 introduces specific obligations that directly impact how these environments must be secured, monitored, and reported upon.
+
+Member states had to transpose NIS2 into national law by 17 October 2024, and its measures apply from 18 October 2024. Because the obligations reach organizations through national legislation, the exact requirements, registration procedures, and supervisory authorities depend on each member state's transposing law.
 
 \section{Evolution from NIS1}
 
@@ -255,9 +257,9 @@ Additional enforcement measures include:
     arrow/.style={->, thick, >=stealth, otaccent}
 ]
     \node[milestone] (a) at (0,0) {Dec 2022\\Directive\\Adopted};
-    \node[milestone] (b) at (3.8,0) {Oct 2024\\Transposition\\Deadline};
-    \node[milestone] (c) at (7.6,0) {Apr 2025\\Entity\\Registration};
-    \node[milestone] (d) at (11.4,0) {2025+\\Enforcement\\Begins};
+    \node[milestone] (b) at (3.8,0) {17 Oct 2024\\Transposition\\Deadline};
+    \node[milestone] (c) at (7.6,0) {Apr 2025\\Entity Lists\\Established};
+    \node[milestone] (d) at (11.4,0) {2025+\\National\\Enforcement};
 
     \draw[arrow] (a) -- (b);
     \draw[arrow] (b) -- (c);
@@ -266,14 +268,28 @@ Additional enforcement measures include:
 \caption{NIS2 implementation timeline}
 \end{figure}
 
-Member states must transpose NIS2 into national law. Organizations should:
+\subsection{Transposition Status}
+
+The transposition deadline of 17 October 2024 has passed, and NIS2 has applied since 18 October 2024. Many member states missed the deadline: in November 2024 the European Commission sent letters of formal notice to 23 member states, opening infringement procedures for failing to fully transpose the directive. National laws have since been adopted at different speeds, so the status in each country should be checked with the relevant national authority.
+
+\begin{warningbox}
+Where a national transposing law is delayed, the previous NIS1-based national rules may remain in force in the meantime. Organizations should not treat a delay as an exemption -- national laws can apply with short transition periods once adopted, and registration deadlines often follow quickly.
+\end{warningbox}
+
+\subsection{Implementing Regulation (EU) 2024/2690}
+
+Commission Implementing Regulation (EU) 2024/2690 sets out the technical and methodological requirements of the cybersecurity risk-management measures, and specifies when an incident is considered significant, for certain digital infrastructure and digital service entities (for example DNS and cloud providers, data centres, managed service and managed security service providers, online marketplaces, and trust service providers). Although it does not directly cover most industrial operators, it is a useful reference for the level of detail regulators expect, and it applies to managed service providers that support OT environments.
+
+\subsection{Recommended Actions}
+
+Organizations should:
 
 \begin{enumerate}
-    \item Determine if they fall within scope
-    \item Assess current security posture against NIS2 requirements
-    \item Identify gaps, particularly in OT environments
-    \item Implement necessary measures before enforcement begins
+    \item Determine if they fall within scope under the applicable national law
     \item Register with national authorities as required
+    \item Assess current security posture against NIS2 requirements
+    \item Identify gaps, particularly in OT environments, and implement measures without delay
+    \item Monitor national legislation and guidance for country-specific obligations
 \end{enumerate}
 
 \section{Summary}
@@ -286,6 +302,7 @@ Member states must transpose NIS2 into national law. Organizations should:
     \item \textbf{OT Relevance:} Requirements directly impact OT environments including asset management, network security, and vulnerability handling
     \item \textbf{Management Liability:} Personal accountability for executives creates board-level attention to cybersecurity
     \item \textbf{Significant Penalties:} Fines up to \texteuro10M or 2\% of global turnover, plus potential management bans
+    \item \textbf{Now Applicable:} NIS2 has applied since 18 October 2024; national transposition has been uneven, so check the law in each country of operation
 \end{itemize}
 \end{definitionbox}
 
@@ -295,8 +312,8 @@ Member states must transpose NIS2 into national law. Organizations should:
 \begin{itemize}
     \item \textbf{NIS2 Directive Full Text} -- Official Journal of the European Union\\
           \url{https://eur-lex.europa.eu/eli/dir/2022/2555}
-    \item \textbf{ENISA NIS2 Resources} -- European Union Agency for Cybersecurity\\
-          \url{https://www.enisa.europa.eu/topics/cybersecurity-policy/nis-directive-new}
+    \item \textbf{European Commission NIS2 Directive Page} -- Policy overview and implementing acts\\
+          \url{https://digital-strategy.ec.europa.eu/en/policies/nis2-directive}
 \end{itemize}
 
 \subsection*{Related Standards}
@@ -309,8 +326,8 @@ Member states must transpose NIS2 into national law. Organizations should:
 
 \subsection*{Books}
 \begin{itemize}
-    \item Boehmer -- \textit{EU Cybersecurity Regulation and Directive} (Springer)
-    \item Markopoulou et al. -- \textit{The New European Cybersecurity Framework} (Kluwer)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
+    \item Pascal Ackerman -- \textit{Industrial Cybersecurity}, 2nd ed. (Packt)
 \end{itemize}
 
 \vfill

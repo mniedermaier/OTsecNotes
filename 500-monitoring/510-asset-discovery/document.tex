@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={OT Asset Discovery},
@@ -20,7 +29,7 @@
     {OT Asset Discovery}
     {Building and Maintaining an Industrial Asset Inventory}
     {OT Security Learning Series}
-    {Document 510 \quad|\quad January 2026}
+    {Document 510 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -36,11 +45,11 @@
 
 \section{Introduction}
 
-Asset discovery and inventory management is the foundation of any OT security program. You cannot protect assets you don't know exist, and you cannot assess risk without understanding what systems are in your environment.
-
 \begin{infobox}
-Industry reports from SANS ICS and Dragos indicate that organizations commonly underestimate their OT asset count by 30--50\%. Unknown assets represent unmanaged risk and potential attack vectors.
+Asset discovery and inventory management is the foundation of any OT security program. You cannot protect assets you don't know exist, and you cannot assess risk without understanding what systems are in your environment. Practitioners regularly find that the real number of connected OT devices is considerably higher than documented---and every unknown asset represents unmanaged risk and a potential attack vector.
 \end{infobox}
+
+OT environments evolve over decades. Plants are extended, contractors add devices during commissioning, and network diagrams drift away from reality. A complete and current inventory is the starting point for vulnerability management, segmentation design, monitoring, and incident response. Government guidance, such as the joint CISA-led \emph{Foundations for OT Cybersecurity: Asset Inventory Guidance}, treats a structured asset inventory as a baseline requirement for owners and operators.
 
 \subsection{Why Asset Inventory Matters}
 
@@ -89,6 +98,73 @@ If active discovery is necessary:
     \item Schedule during planned downtime
     \item Have rollback procedures ready
 \end{itemize}
+
+\subsection{Passive vs Active at a Glance}
+
+Figure~\ref{fig:passive-active} contrasts the two technical approaches. Passive discovery only observes traffic that devices already exchange; active discovery sends queries to devices and interprets their responses.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    dev/.style={rectangle, draw=otprimary, thick, fill=white, rounded corners=3pt,
+                minimum width=1.5cm, minimum height=0.7cm, font=\small, align=center},
+    sensor/.style={rectangle, draw=otsuccess, thick, fill=otsuccess!15, rounded corners=3pt,
+                   minimum width=1.9cm, minimum height=0.7cm, font=\small, align=center},
+    scanner/.style={rectangle, draw=otwarning, thick, fill=otwarning!15, rounded corners=3pt,
+                    minimum width=1.9cm, minimum height=0.7cm, font=\small, align=center},
+    panel/.style={rectangle, draw=#1, thick, rounded corners=5pt, minimum width=6.6cm,
+                  minimum height=4.6cm},
+    traffic/.style={<->, thick, >=stealth, draw=otprimary},
+    copy/.style={->, thick, dashed, >=stealth, draw=otsuccess},
+    query/.style={->, thick, >=stealth, draw=otwarning},
+    lbl/.style={font=\scriptsize, align=left, text width=6.2cm}
+]
+    % Passive panel
+    \node[panel=otsuccess] at (0,0) {};
+    \node[font=\small\bfseries, text=otsuccess] at (0,1.95) {Passive Discovery};
+    \node[dev] (hmi) at (-2,1.0) {HMI};
+    \node[dev] (plc) at (2,1.0) {PLC};
+    \draw[traffic] (hmi) -- node[above, font=\scriptsize] {normal traffic} (plc);
+    \node[sensor] (sen) at (0,-0.4) {Sensor};
+    \draw[copy] (0,1.0) -- node[right, font=\scriptsize] {TAP/SPAN} (sen.north);
+    \node[lbl] at (0,-1.6) {\textcolor{otsuccess}{+} No packets injected, zero process risk\\
+        \textcolor{otsuccess}{+} Continuous, sees new devices appear\\
+        \textcolor{otdanger}{--} Only sees devices that communicate};
+
+    % Active panel
+    \node[panel=otwarning] at (7.2,0) {};
+    \node[font=\small\bfseries, text=otwarning] at (7.2,1.95) {Active Discovery};
+    \node[scanner] (scan) at (5.2,1.0) {Scanner};
+    \node[dev] (plc2) at (9.2,1.0) {PLC};
+    \draw[query] ([yshift=3pt]scan.east) -- node[above, font=\scriptsize] {query} ([yshift=3pt]plc2.west);
+    \draw[query, draw=otprimary] ([yshift=-3pt]plc2.west) -- node[below, font=\scriptsize] {response} ([yshift=-3pt]scan.east);
+    \node[font=\scriptsize, text=otdanger, align=center] at (7.2,-0.3) {malformed or rapid queries\\can fault legacy devices};
+    \node[lbl] at (7.2,-1.6) {\textcolor{otsuccess}{+} Finds silent and dormant devices\\
+        \textcolor{otsuccess}{+} Exact firmware, modules, serials\\
+        \textcolor{otdanger}{--} Can disrupt fragile devices};
+\end{tikzpicture}
+\caption{Passive vs active asset discovery}
+\label{fig:passive-active}
+\end{figure}
+
+\begin{center}
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{p{2.6cm}p{5.0cm}p{5.4cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Aspect} & \textcolor{white}{\bfseries Passive} & \textcolor{white}{\bfseries Active} \\
+\midrule
+Process risk & None & Device-dependent \\
+Coverage & Communicating devices only & All reachable devices \\
+Detail & Protocol, vendor, model & Firmware, modules, serials \\
+Timeliness & Continuous & Point-in-time snapshot \\
+Effort & Sensor deployment & Approvals, test, windows \\
+\end{tabular}
+\end{center}
+
+\subsection{Selective Native Queries}
+
+A middle ground between purely passive and broad active scanning is to use the \textbf{native protocol} that engineering tools already use---for example, reading identity objects from a controller or querying device information via the vendor's own protocol services. Targeted, low-rate, read-only queries of known devices are far safer than generic port scanning, but they still require testing and operations approval.
 
 \subsection{Manual Methods}
 
@@ -151,6 +227,21 @@ Owner & Responsible person or department \\
     \item Merge and deduplicate discovered assets
     \item Validate with operations and engineering staff
 \end{enumerate}
+
+\subsection{Combining Data Sources}
+
+No single method finds everything. A reliable inventory merges multiple sources, each with its own strengths:
+
+\begin{itemize}
+    \item \textbf{Passive monitoring:} Live view of communicating IP devices and their relationships
+    \item \textbf{Engineering project files:} Authoritative list of configured controllers, I/O modules, and fieldbus devices---including serial devices invisible on IP networks
+    \item \textbf{Configuration and backup systems:} Firmware versions and last-known-good configurations
+    \item \textbf{Physical walkdowns:} Ground truth for cabinets, labels, and undocumented connections
+\end{itemize}
+
+\begin{tipbox}
+Use a stable key (e.g., device tag or serial number) rather than IP addresses to deduplicate assets. IP addresses change; physical identities rarely do.
+\end{tipbox}
 
 \subsection{Ongoing Maintenance}
 
@@ -229,9 +320,22 @@ Asset inventory should integrate with:
 %  FURTHER READING
 % ----------------------------------------------------------------------------
 
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Foundation:} An accurate asset inventory is the prerequisite for risk assessment, vulnerability management, monitoring, and incident response
+    \item \textbf{Passive First:} Passive discovery provides continuous visibility with no process risk
+    \item \textbf{Careful Active Use:} Active or native-protocol queries add detail but require testing, approval, and maintenance windows
+    \item \textbf{Multiple Sources:} Combine traffic analysis, engineering files, walkdowns, and staff knowledge to cover serial and isolated devices
+    \item \textbf{Security Attributes:} Record firmware, protocols, connectivity, support status, and backup status---not just names and addresses
+    \item \textbf{Living Inventory:} Tie updates to change management and reconcile regularly; rank assets by safety and process criticality
+\end{itemize}
+\end{definitionbox}
+
 \section{Further Reading}
 
-\subsection*{Standards}
+\subsection*{Standards and Guidelines}
 \begin{itemize}
     \item \textbf{IEC 62443-2-1} -- Security Management System Requirements\\
           \url{https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards}
@@ -241,18 +345,23 @@ Asset inventory should integrate with:
 
 \subsection*{Resources}
 \begin{itemize}
-    \item \textbf{CISA} -- Asset Identification Resources\\
-          \url{https://www.cisa.gov/resources-tools/resources}
-    \item \textbf{SANS ICS} -- State of ICS/OT Cybersecurity Survey\\
-          \url{https://www.sans.org/white-papers/}
-    \item \textbf{Dragos} -- Year in Review Reports\\
+    \item \textbf{CISA et al.} -- Foundations for OT Cybersecurity: Asset Inventory Guidance for Owners and Operators\\
+          \url{https://www.cisa.gov/resources-tools/resources/foundations-ot-cybersecurity-asset-inventory-guidance-owners-and-operators}
+    \item \textbf{SANS ICS} -- Industrial Control Systems Security\\
+          \url{https://www.sans.org/cybersecurity-focus-areas/industrial-control-systems-security}
+    \item \textbf{Dragos} -- Year in Review Reports (public annual ICS/OT threat research)\\
           \url{https://www.dragos.com/year-in-review/}
+\end{itemize}
+
+\subsection*{Books}
+\begin{itemize}
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
+    \item Pascal Ackerman -- \textit{Industrial Cybersecurity}, 2nd ed. (Packt)
 \end{itemize}
 
 \vfill
 \begin{center}
-\textcolor{mediumgray}{\rule{0.5\textwidth}{0.5pt}}\\[1em]
-\textcolor{mediumgray}{\small Part of the OT Security Learning Series}
+\textit{Part of the OT Security Learning Series}
 \end{center}
 
 \end{document}

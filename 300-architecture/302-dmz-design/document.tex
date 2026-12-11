@@ -4,6 +4,15 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
+
+% Define colors for TikZ
+\colorlet{otprimary}{primary}
+\colorlet{otaccent}{accent}
+\colorlet{otsuccess}{success}
+\colorlet{otwarning}{warning}
+\colorlet{otdanger}{danger}
+\colorlet{otinfo}{info}
 
 \hypersetup{
     pdftitle={Industrial DMZ Design},
@@ -20,7 +29,7 @@
     {Industrial DMZ Design}
     {Secure Buffer Zone Architecture for OT Networks}
     {OT Security Learning Series}
-    {Document 302 \quad|\quad January 2026}
+    {Document 302 \quad|\quad December 2026}
     {Matthias Niedermaier}
 
 % ----------------------------------------------------------------------------
@@ -36,11 +45,11 @@
 
 \section{Introduction}
 
-An Industrial Demilitarized Zone (IDMZ) is a network segment that acts as a secure buffer between enterprise IT networks and operational technology (OT) networks. It provides controlled connectivity while preventing direct communication between business and control systems.
-
 \begin{infobox}
-The IDMZ is one of the most critical security controls in OT environments. A properly designed DMZ can prevent lateral movement from compromised IT systems to critical control networks.
+An Industrial Demilitarized Zone (IDMZ) is a network segment that acts as a secure buffer between enterprise IT networks and operational technology (OT) networks. It provides controlled connectivity while preventing direct communication between business and control systems. A properly designed IDMZ is one of the most critical security controls in OT, preventing lateral movement from compromised IT systems to control networks.
 \end{infobox}
+
+Business systems need production data: planners want historian trends, maintenance teams need asset information, and OT systems need patches and antivirus signatures from the outside world. Without an IDMZ, these needs are typically met with firewall rules that allow IT hosts to connect directly to OT servers. Each such rule is a path that ransomware or an attacker can follow. The IDMZ replaces these direct paths with brokered services, so that no single connection spans both networks.
 
 \subsection{Why IDMZ Matters}
 
@@ -109,7 +118,40 @@ Single-firewall designs create a single point of failure. If the firewall is com
 
 \subsection{Dual-Firewall DMZ}
 
-The recommended pattern uses two firewalls:
+The recommended pattern uses two firewalls, as shown in Figure~\ref{fig:dualfw}:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={rectangle, draw, thick, rounded corners=3pt, minimum width=2.6cm,
+                minimum height=0.8cm, align=center, font=\small},
+    fw/.style={rectangle, draw=otdanger, thick, fill=otdanger!15, minimum width=1.4cm,
+               minimum height=0.7cm, font=\small\bfseries, text=otdanger},
+    arrow/.style={->, thick, >=stealth}
+]
+    % Enterprise
+    \node[box, fill=zone4!20, draw=zone4, minimum width=10cm] (it) at (0,4.2) {Enterprise Network (Levels 4--5)};
+    \node[fw] (fwo) at (0,3.0) {FW 1};
+    % DMZ
+    \node[rectangle, draw=zone35, thick, dashed, fill=zone35!10, rounded corners=4pt,
+          minimum width=10cm, minimum height=1.6cm] (dmz) at (0,1.55) {};
+    \node[font=\scriptsize\bfseries, text=zone35, anchor=north west] at (-4.95,2.32) {Industrial DMZ (Level 3.5)};
+    \node[box, fill=white, draw=zone35, minimum width=2cm] at (-3.4,1.4) {Historian\\Mirror};
+    \node[box, fill=white, draw=zone35, minimum width=2cm] at (-1.1,1.4) {Jump\\Server};
+    \node[box, fill=white, draw=zone35, minimum width=2cm] at (1.2,1.4) {Patch / AV\\Server};
+    \node[box, fill=white, draw=zone35, minimum width=2cm] at (3.5,1.4) {File\\Transfer};
+    \node[fw] (fwi) at (0,0.1) {FW 2};
+    % OT
+    \node[box, fill=zone3!20, draw=zone3, minimum width=10cm] (ot) at (0,-1.1) {Site Operations (Level 3)};
+    \node[box, fill=zone2!20, draw=zone2, minimum width=10cm] at (0,-2.1) {Control and Field (Levels 0--2)};
+    \draw[thick] (it) -- (fwo) -- (0,2.35);
+    \draw[thick] (0,0.75) -- (fwi) -- (ot);
+    \node[font=\scriptsize, anchor=west] at (0.9,3.0) {permits IT $\rightarrow$ DMZ only};
+    \node[font=\scriptsize, anchor=west] at (0.9,0.1) {permits OT $\leftrightarrow$ DMZ only};
+\end{tikzpicture}
+\caption{Dual-firewall industrial DMZ with brokered services}
+\label{fig:dualfw}
+\end{figure}
 
 \begin{successbox}
 \textbf{Dual-Firewall Architecture:}
@@ -155,6 +197,27 @@ Remote Access Gateway & VPN termination for authorized remote users \\
 Log Collector & Aggregation point for OT security logs \\
 \end{tabular}
 \end{center}
+
+\subsection{Breaking the Connection}
+
+The defining principle of an IDMZ is that sessions terminate in the DMZ. An enterprise user never opens a connection that reaches an OT host; instead, the OT side pushes data to a DMZ service, and the enterprise side pulls from that service.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={rectangle, draw, thick, rounded corners=3pt, minimum width=2.8cm,
+                minimum height=1cm, align=center, font=\small},
+    arrow/.style={->, thick, >=stealth}
+]
+    \node[box, fill=zone3!20, draw=zone3] (ots) at (0,0) {OT Historian\\\scriptsize Level 3};
+    \node[box, fill=zone35!20, draw=zone35] (dms) at (5.2,0) {Historian Mirror\\\scriptsize Level 3.5};
+    \node[box, fill=zone4!20, draw=zone4] (its) at (10.4,0) {Business User\\\scriptsize Level 4};
+    \draw[arrow, otsuccess] (ots) -- node[above, font=\scriptsize] {session 1: push} (dms);
+    \draw[arrow, otsuccess] (its) -- node[above, font=\scriptsize] {session 2: query} (dms);
+    \draw[thick, otdanger, dashed] (ots.south) to[bend right=18] node[below, font=\scriptsize, text=otdanger] {no direct session allowed} (its.south);
+\end{tikzpicture}
+\caption{Two independent sessions that both terminate in the DMZ}
+\end{figure}
 
 \subsection{Service Placement Rules}
 
@@ -250,6 +313,10 @@ IT $\rightarrow$ DMZ & Jump server & Remote administration access \\
     \item \textbf{Alerting:} Immediate notification of policy violations
 \end{itemize}
 
+\subsection{Hardening DMZ Hosts}
+
+DMZ servers are the most exposed systems in the OT architecture because they are reachable from the enterprise side. They should be dedicated to a single function, hardened with minimal services, patched on a faster cycle than control systems, and managed only from within the DMZ or OT side. DMZ systems should not be members of the enterprise directory domain; a separate identity domain prevents compromised enterprise credentials from granting DMZ access.
+
 \subsection{Change Management}
 
 \begin{infobox}
@@ -261,6 +328,23 @@ All DMZ changes should follow strict change control:
     \item Maintain audit trail of all modifications
 \end{itemize}
 \end{infobox}
+
+% ----------------------------------------------------------------------------
+%  SUMMARY
+% ----------------------------------------------------------------------------
+
+\section{Summary}
+
+\begin{definitionbox}{Key Takeaways}
+\begin{itemize}
+    \item \textbf{Buffer zone:} The IDMZ (Level 3.5) separates enterprise and OT networks and hosts all shared services
+    \item \textbf{No direct paths:} No traffic flows directly from IT to OT or OT to IT; every session terminates in the DMZ
+    \item \textbf{Dual firewalls:} Two independent firewalls (ideally from different vendors) avoid a single point of failure
+    \item \textbf{Push, then pull:} OT systems push data to DMZ mirrors; business users query the mirrors
+    \item \textbf{Harden DMZ hosts:} Single-purpose, patched, separate identity domain, closely monitored
+    \item \textbf{Strict change control:} Document, test, and approve every rule change with both IT and OT stakeholders
+\end{itemize}
+\end{definitionbox}
 
 % ----------------------------------------------------------------------------
 %  FURTHER READING
@@ -284,7 +368,8 @@ All DMZ changes should follow strict change control:
 
 \subsection*{Books}
 \begin{itemize}
-    \item Pascal Ackerman -- \textit{Industrial Cybersecurity} (Packt)
+    \item Pascal Ackerman -- \textit{Industrial Cybersecurity}, 2nd ed. (Packt)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
 \end{itemize}
 
 \vfill

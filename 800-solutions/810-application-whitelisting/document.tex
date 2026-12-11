@@ -4,6 +4,7 @@
 
 \documentclass[11pt,a4paper]{article}
 \usepackage{otsec-template}
+\usepackage{float}
 
 \hypersetup{
     pdftitle={Application Whitelisting and System Lockdown},
@@ -130,7 +131,7 @@ Implementing application whitelisting in OT requires careful planning. Incorrect
 Different endpoint types require tailored approaches:
 
 \begin{center}
-\begin{tabular}{lll}
+\begin{tabular}{p{4cm}p{3cm}p{7cm}}
 \toprule
 \textbf{Endpoint Type} & \textbf{Change Frequency} & \textbf{Recommended Approach} \\
 \midrule
@@ -183,7 +184,7 @@ Run the discovery phase for at least 2-4 weeks to capture all operational scenar
     \item \textbf{Define Trust Sources:}
     \begin{itemize}
         \item Operating system components
-        \item Industrial software vendors (Siemens, Rockwell, ABB, etc.)
+        \item Industrial software and control system suppliers
         \item Approved security tools
         \item Internal utilities (signed with corporate certificate)
     \end{itemize}
@@ -225,23 +226,33 @@ Ongoing activities to keep whitelisting effective:
 %  SOLUTIONS
 % ----------------------------------------------------------------------------
 
-\section{Commercial Solutions}
+\section{Solution Categories}
 
-Several vendors offer application whitelisting solutions suitable for OT:
+Application whitelisting capabilities are available in several forms. Rather than selecting a product first, determine which category fits the endpoint types, operating system versions, and support constraints of the environment:
 
-\begin{conceptbox}{OT-Focused Solutions}
-\begin{description}[leftmargin=!,labelwidth=4cm]
-    \item[Carbon Black App Control] Enterprise solution with OT support
-    \item[McAfee Application Control] Wide OS support including legacy Windows
-    \item[Symantec Critical System Protection] Designed for fixed-function devices
-    \item[Honeywell Secure Connection] ICS-specific whitelisting
-    \item[Claroty Edge] OT-native endpoint protection
-\end{description}
-\end{conceptbox}
+\begin{table}[H]
+\centering
+\small
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{4.9cm}}
+\rowcolor{primary}
+\textcolor{white}{\bfseries Category} & \textcolor{white}{\bfseries Characteristics} & \textcolor{white}{\bfseries Considerations} \\
+\midrule
+OS built-in allowlisting & Included with the operating system; policy via local or domain configuration & No extra license; limited legacy OS coverage and central reporting \\
+Commercial allowlisting agents & Central console, hash/certificate/path rules, audit mode, reporting & Check support for legacy OS versions and offline operation \\
+ICS-vendor-qualified solutions & Tested and approved by the control system supplier for its platform & Preserves vendor support; may lag behind current versions \\
+OT-native endpoint agents & Lightweight lockdown designed for fixed-function OT hosts, often combined with asset and change monitoring & Low resource usage; verify integration with existing monitoring \\
+\end{tabular}
+\caption{Vendor-neutral application whitelisting solution categories}
+\end{table}
 
-\subsection{Windows Built-in Options}
+\begin{tipbox}
+Ask the control system supplier which whitelisting categories and configurations are qualified for its platform before selecting a solution. An unqualified agent can void support agreements or interfere with real-time processes.
+\end{tipbox}
 
-\begin{conceptbox}{Microsoft Technologies}
+\subsection{Operating System Built-in Options}
+
+\begin{conceptbox}{Windows Built-in Technologies}
 \begin{description}[leftmargin=!,labelwidth=4cm]
     \item[AppLocker] Available in Enterprise editions (Win 7+)
     \item[WDAC] Windows Defender Application Control (Win 10+)
@@ -367,8 +378,8 @@ Application whitelisting transforms endpoint security from a reactive "find the 
 \begin{itemize}
     \item \textbf{ASD Essential Eight} -- Application Control Guidance\\
           \url{https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/essential-eight}
-    \item \textbf{CISA} -- ICS Defense-in-Depth Strategies\\
-          \url{https://www.cisa.gov/resources-tools/resources/recommended-practice-improving-industrial-control-system-cybersecurity-defense-depth-strategies}
+    \item \textbf{CISA} -- ICS Recommended Practices (incl. Defense-in-Depth Strategies)\\
+          \url{https://www.cisa.gov/resources-tools/resources/ics-recommended-practices}
     \item \textbf{NSA/CISA} -- Top 10 Cybersecurity Misconfigurations\\
           \url{https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-278a}
 \end{itemize}
@@ -383,7 +394,7 @@ Application whitelisting transforms endpoint security from a reactive "find the 
 
 \subsection*{Books}
 \begin{itemize}
-    \item Knapp, E. \& Langill, J. -- \textit{Industrial Network Security} (Syngress)
+    \item Eric D. Knapp, Joel Thomas Langill -- \textit{Industrial Network Security}, 2nd ed. (Syngress)
     \item Macaulay, T. \& Singer, B. -- \textit{Cybersecurity for Industrial Control Systems} (CRC Press)
 \end{itemize}
 

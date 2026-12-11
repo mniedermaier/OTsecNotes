@@ -87,8 +87,6 @@ make new NAME=250-new-protocol
 ```
 OTsecNotes/
 ├── 000-fundamentals/           # Core concepts, models
-│   ├── 001-it-vs-ot/
-│   └── 010-purdue-model/
 ├── 100-standards/              # Standards & compliance
 ├── 200-protocols/              # Industrial protocols
 ├── 300-architecture/           # Network design
@@ -98,7 +96,15 @@ OTsecNotes/
 ├── 700-assessments/            # Security assessments
 ├── 800-solutions/              # Tools & implementations
 ├── templates/
-│   └── otsec-template.sty      # Shared LaTeX style
+│   ├── otsec-template.sty      # Shared LaTeX style (documents)
+│   ├── otsec-poster.sty        # Poster / cheat sheet style
+│   └── skeleton/               # Starting files used by `make new`
+├── scripts/
+│   ├── check-poster-fill.py    # Poster fill-percentage check
+│   ├── generate-search-index.sh  # Full-text search index for the website
+│   └── generate-index.sh       # GitHub Pages index page
+├── pages/
+│   └── viewer.html             # In-browser PDF viewer for the website
 ├── .github/workflows/
 │   └── build-pdfs.yml          # CI/CD pipeline
 ├── Makefile                    # Build system
@@ -106,9 +112,11 @@ OTsecNotes/
 
 # Each document folder contains:
 category/XXX-topic-name/
-├── document.tex                    # Document source
+├── document.tex                # Full document source (max. 10 pages)
+├── poster.tex                  # One-page A4 cheat sheet
 ├── images/                     # Document-specific images
-└── XXX-topic-name.pdf          # Generated PDF
+├── XXX-topic-name.pdf          # Generated document PDF
+└── XXX-topic-name-poster.pdf   # Generated poster PDF
 ```
 
 ---
@@ -149,6 +157,15 @@ make list
 
 # Build and open all PDFs
 make view
+
+# Posters (one-page cheat sheets)
+make poster-010-purdue-model   # Build a single poster
+make posters                   # Build all posters
+make posters-parallel          # Build all posters in parallel
+
+# Validation
+make check-poster-fill         # Check posters are >= 85% filled
+make check-missing-posters     # Find documents without poster.tex
 ```
 
 ### Creating a New Document
@@ -157,7 +174,7 @@ make view
 make new NAME=XXX-topic-name
 ```
 
-New documents are automatically detected on the next build - no need to edit the Makefile.
+This creates `document.tex` and `poster.tex` from `templates/skeleton/` with the required structure (introduction, summary, further reading, footer). New documents are automatically detected on the next build - no need to edit the Makefile.
 
 ---
 
@@ -181,7 +198,7 @@ The shared template (`templates/otsec-template.sty`) provides:
     {Subtitle description}
     {OT Security Learning Series}
     {Document XXX \quad|\quad Month Year}
-    {Contributor 1, Contributor 2}
+    {Contributor}
 ```
 
 ---
@@ -190,15 +207,16 @@ The shared template (`templates/otsec-template.sty`) provides:
 
 1. Create a new document using `make new NAME=XXX-topic-name`
    - Documents are automatically placed in the correct category folder based on their number
-2. Add your content to the generated `document.tex` file
-3. Build and verify with `make XXX-topic-name`
-4. Run `make list` to see all detected documents
+2. Add your content to the generated `document.tex` and `poster.tex` files
+3. Build and verify with `make XXX-topic-name` and `make poster-XXX-topic-name`
+4. Check the limits enforced by CI: documents max. 10 pages, posters exactly 1 page (and >= 85% filled)
+5. Run `make list` to see all detected documents
 
 ---
 
 ## CI/CD
 
-PDFs are automatically built on every push to `main` using GitHub Actions. New documents are auto-detected.
+PDFs and posters are automatically built on every push to `main` using GitHub Actions. New documents are auto-detected. The build fails if a document or poster does not compile, a document exceeds 10 pages, or a poster is longer than 1 page.
 
 ### Accessing PDFs
 
